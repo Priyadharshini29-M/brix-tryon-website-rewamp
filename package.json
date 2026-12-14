@@ -1,16 +1,34 @@
 {
   "name": "brix-tryon",
   "private": true,
-  "version": "1.0.0",
-  "description": "Brix Try-On marketing site (PHP + Tailwind CSS)",
+  "version": "2.0.0",
+  "type": "module",
+  "description": "Brix Try-On marketing site (React + Three.js + GSAP, served by PHP)",
   "scripts": {
-    "css": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css --minify",
-    "css:watch": "tailwindcss -i resources/css/app.css -o public/assets/css/app.css --watch",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && vite build --ssr src/entry-server.tsx --outDir build-ssr && node scripts/prerender.mjs",
+    "preview": "vite preview",
     "serve": "php -S localhost:8000 -t public public/index.php",
-    "build": "npm run css"
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.0.0",
+    "@react-three/fiber": "^9.0.0",
+    "gsap": "^3.15.1",
+    "lenis": "^1.3.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-router-dom": "^7.0.0",
+    "three": "^0.180.0"
   },
   "devDependencies": {
-    "@tailwindcss/cli": "^4.3.5",
-    "tailwindcss": "^4.1.0"
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "^0.180.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.7.0",
+    "vite": "^7.0.0",
+    "vitest": "^3.2.7"
   }
 }

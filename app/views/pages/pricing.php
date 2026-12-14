@@ -80,8 +80,8 @@ $benefits = [
 $defaultTryons = 80;
 ?>
 <div data-pricing-page class="bg-brand-soft relative overflow-hidden">
-  <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-40 top-10 h-[460px] w-[460px] rounded-full bg-[#C93B83]/20 blur-3xl"></div>
-  <div aria-hidden="true" class="animate-float pointer-events-none absolute -right-44 top-[40%] h-[520px] w-[520px] rounded-full bg-[#2872C9]/20 blur-3xl [animation-delay:-5s]"></div>
+  <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-40 top-10 h-[460px] w-[460px] rounded-full bg-[#FFFFFF]/20 blur-3xl"></div>
+  <div aria-hidden="true" class="animate-float pointer-events-none absolute -right-44 top-[40%] h-[520px] w-[520px] rounded-full bg-[#A3A3A3]/20 blur-3xl [animation-delay:-5s]"></div>
   <div class="relative">
 
     <!-- Plans -->
@@ -116,15 +116,15 @@ $defaultTryons = 80;
 
         <div class="mt-12 grid items-start gap-8 lg:grid-cols-[1.25fr_1fr]">
           <ol class="relative space-y-4">
-            <span aria-hidden="true" data-grow="y" class="absolute bottom-8 left-[21px] top-8 w-0.5 origin-top rounded-full bg-gradient-to-b from-[#C93B83] to-[#2872C9]" style="transform:scaleY(0);transition:transform 1.4s ease-out"></span>
+            <span aria-hidden="true" data-grow="y" class="absolute bottom-8 left-[21px] top-8 w-0.5 origin-top rounded-full bg-gradient-to-b from-[#FFFFFF] to-[#A3A3A3]" style="transform:scaleY(0);transition:transform 1.4s ease-out"></span>
             <?php foreach ($steps as $i => [$ic, $title, $text, $credit]): ?>
-              <li<?= reveal($i * 0.12) ?> class="relative flex gap-4 rounded-2xl border border-[#C93B83]/15 bg-white p-4 shadow-[0_14px_36px_-24px_rgba(40,114,201,0.5)]">
-                <span class="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#C93B83] to-[#2872C9] text-white"><?= $pgIcon($ic, 19) ?></span>
+              <li<?= reveal($i * 0.12) ?> class="relative flex gap-4 rounded-2xl border border-[#FFFFFF]/15 glass p-4 shadow-[0_14px_36px_-24px_rgba(40,114,201,0.5)]">
+                <span class="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFFFFF] to-[#A3A3A3] text-white"><?= $pgIcon($ic, 19) ?></span>
                 <div>
                   <p class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-brix-pink">
                     Step <?= $i + 1 ?>
                     <?php if ($credit): ?>
-                      <span class="inline-flex items-center gap-1 rounded-full bg-[#C93B83]/10 px-2 py-0.5 text-[10px]"><?= $pgIcon('Coins', 11) ?> uses 1 credit</span>
+                      <span class="inline-flex items-center gap-1 rounded-full bg-[#FFFFFF]/10 px-2 py-0.5 text-[10px]"><?= $pgIcon('Coins', 11) ?> uses 1 credit</span>
                     <?php endif; ?>
                   </p>
                   <h3 class="text-base font-bold text-brix-ink"><?= e($title) ?></h3>
@@ -135,16 +135,16 @@ $defaultTryons = 80;
           </ol>
 
           <div<?= reveal() ?> class="relative">
-            <div aria-hidden="true" class="animate-float absolute left-1/2 top-1/2 -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#C93B83]/30 to-[#2872C9]/30 blur-3xl"></div>
-            <div class="rounded-[28px] border border-white/70 bg-white p-6 shadow-[0_30px_80px_-44px_rgba(201,59,131,0.55)]">
+            <div aria-hidden="true" class="animate-float absolute left-1/2 top-1/2 -z-10 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#FFFFFF]/30 to-[#A3A3A3]/30 blur-3xl"></div>
+            <div class="rounded-[28px] border border-white/15 glass p-6 shadow-[0_30px_80px_-44px_rgba(255,255,255,0.55)]">
               <div class="flex items-center justify-between">
                 <p class="text-xs font-bold uppercase tracking-[.18em] text-brix-muted">Monthly credits</p>
-                <span class="rounded-full bg-[#2872C9]/10 px-3 py-1 text-[11px] font-semibold text-[#2872C9]">Growth plan</span>
+                <span class="rounded-full bg-[#A3A3A3]/10 px-3 py-1 text-[11px] font-semibold text-[#A3A3A3]">Growth plan</span>
               </div>
               <p class="mt-4 text-4xl font-bold text-brix-ink">108 <span class="text-lg font-semibold text-brix-muted">/ <?= PR_GROWTH_CREDITS ?></span></p>
               <p class="text-[13px] text-brix-muted">credits left this month</p>
               <div class="mt-4 h-3 overflow-hidden rounded-full bg-brix-ink/10">
-                <div data-grow="width" data-width="72%" class="animate-gradient h-full rounded-full bg-gradient-to-r from-[#C93B83] via-[#8B6BD6] to-[#2872C9]" style="width:0;transition:width 1.6s ease-out"></div>
+                <div data-grow="width" data-width="72%" class="animate-gradient h-full rounded-full bg-gradient-to-r from-[#FFFFFF] via-[#8A8A8A] to-[#A3A3A3]" style="width:0;transition:width 1.6s ease-out"></div>
               </div>
               <div class="mt-2 flex justify-between text-[11px] text-brix-muted">
                 <span>42 try-ons created</span>
@@ -163,19 +163,19 @@ $defaultTryons = 80;
         <div<?= reveal() ?> data-estimator
              data-free="<?= PR_FREE_CREDITS ?>" data-growth="<?= PR_GROWTH_CREDITS ?>" data-growth-price="<?= PR_GROWTH_PRICE ?>"
              data-extra="<?= PR_EXTRA_CREDIT_PRICE ?>" data-max="<?= PR_SLIDER_MAX ?>"
-             class="mx-auto max-w-4xl overflow-hidden rounded-[32px] border border-white/70 bg-white shadow-[0_30px_80px_-44px_rgba(40,114,201,0.55)]">
-          <div class="animate-gradient h-1 bg-gradient-to-r from-[#C93B83] via-[#8B6BD6] to-[#2872C9]"></div>
+             class="mx-auto max-w-4xl overflow-hidden rounded-[32px] border border-white/15 glass shadow-[0_30px_80px_-44px_rgba(40,114,201,0.55)]">
+          <div class="animate-gradient h-1 bg-gradient-to-r from-[#FFFFFF] via-[#8A8A8A] to-[#A3A3A3]"></div>
           <div class="grid gap-8 p-6 sm:p-8 lg:grid-cols-[1.2fr_1fr]">
             <div>
               <p class="text-xs font-bold uppercase tracking-[.18em] text-brix-pink">Estimate your credits</p>
               <h3 class="mt-2 text-2xl font-bold text-brix-ink">How many try-ons a month?</h3>
               <p class="mt-6 text-5xl font-bold text-brix-ink"><span data-est-tryons><?= $defaultTryons ?></span><span class="ml-2 text-base font-semibold text-brix-muted">try-ons / month</span></p>
-              <input data-est-range type="range" min="0" max="<?= PR_SLIDER_MAX ?>" step="5" value="<?= $defaultTryons ?>" aria-label="Try-ons per month" class="mt-5 h-2 w-full cursor-pointer appearance-none rounded-full accent-[#C93B83]" />
+              <input data-est-range type="range" min="0" max="<?= PR_SLIDER_MAX ?>" step="5" value="<?= $defaultTryons ?>" aria-label="Try-ons per month" class="mt-5 h-2 w-full cursor-pointer appearance-none rounded-full accent-[#FFFFFF]" />
               <div class="mt-2 flex justify-between text-[11px] text-brix-muted"><span>0</span><span><?= PR_SLIDER_MAX ?>+</span></div>
               <p class="mt-5 text-[11px] leading-6 text-brix-muted">Each try-on uses 1 credit. Free includes <?= PR_FREE_CREDITS ?> credits, Growth includes <?= PR_GROWTH_CREDITS ?> and extra credits are $<?= number_format(PR_EXTRA_CREDIT_PRICE, 2) ?> each. Need more volume? Enterprise is sized to your store.</p>
             </div>
 
-            <div class="rounded-2xl bg-gradient-to-br from-[#C93B83]/10 to-[#2872C9]/10 p-5">
+            <div class="rounded-2xl bg-gradient-to-br from-[#FFFFFF]/10 to-[#A3A3A3]/10 p-5">
               <p class="text-xs font-bold uppercase tracking-[.18em] text-brix-muted">Estimated monthly cost</p>
               <p data-est-cost class="mt-2 text-4xl font-bold text-brix-ink transition duration-300">$0</p>
               <p data-est-per class="mt-1 text-[11px] text-brix-muted"></p>
@@ -199,9 +199,9 @@ $defaultTryons = 80;
         </div>
         <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <?php foreach ($benefits as $i => [$ic, $title, $text]): ?>
-            <div<?= reveal($i * 0.12) ?> class="group rounded-3xl bg-gradient-to-br from-[#C93B83]/30 to-[#2872C9]/30 p-[1.5px] transition-[background,transform] duration-500 hover:-translate-y-2 hover:from-[#C93B83] hover:to-[#2872C9]">
-              <div class="h-full rounded-[22px] bg-white p-5">
-                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#C93B83] to-[#2872C9] text-white transition duration-300 group-hover:rotate-6 group-hover:scale-110"><?= $pgIcon($ic, 19) ?></span>
+            <div<?= reveal($i * 0.12) ?> class="group rounded-3xl bg-gradient-to-br from-[#FFFFFF]/30 to-[#A3A3A3]/30 p-[1.5px] transition-[background,transform] duration-500 hover:-translate-y-2 hover:from-[#FFFFFF] hover:to-[#A3A3A3]">
+              <div class="h-full rounded-[22px] glass p-5">
+                <span class="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#FFFFFF] to-[#A3A3A3] text-white transition duration-300 group-hover:rotate-6 group-hover:scale-110"><?= $pgIcon($ic, 19) ?></span>
                 <h3 class="mt-4 text-base font-bold text-brix-ink"><?= e($title) ?></h3>
                 <p class="mt-1.5 text-[13px] leading-6 text-brix-muted"><?= e($text) ?></p>
               </div>

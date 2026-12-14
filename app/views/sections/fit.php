@@ -7,7 +7,7 @@ $points = [
     ['Check', 'Right size under the try-on', 'Brix Try-On matches a few quick answers to your chart and shows the suggested size beside the look.'],
 ];
 ?>
-<section id="fit" class="section-space bg-gradient-to-b from-[#C93B83]/10 via-[#C93B83]/[.05] to-white">
+<section id="fit" class="section-space bg-gradient-to-b from-[#FFFFFF]/10 via-[#FFFFFF]/[.05] to-black">
   <?php container_open(); ?>
     <?= section_heading([
         'eyebrow' => 'Size chart · fit guidance',
@@ -36,18 +36,18 @@ $points = [
         </div>
       </div>
 
-      <div<?= reveal(0.1) ?> class="rounded-[26px] border border-brix-ink/10 bg-[#F8F7FB] p-5 sm:p-6">
+      <div<?= reveal(0.1) ?> class="rounded-[26px] border border-brix-ink/10 bg-white/[.05] p-5 sm:p-6">
         <div class="grid gap-5 sm:grid-cols-2">
-          <div class="relative overflow-hidden rounded-2xl bg-white">
+          <div class="relative overflow-hidden rounded-2xl glass">
             <img src="<?= e($media['storeTryon']) ?>" alt="Try-on result with a suggested size" loading="lazy" class="aspect-[3/4] w-full object-cover" />
-            <span class="absolute bottom-3 left-3 rounded-full bg-brix-ink px-3 py-1 text-[11px] font-semibold text-white">Try on · Size S</span>
+            <span class="absolute bottom-3 left-3 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">Try on · Size S</span>
           </div>
 
           <div class="flex flex-col justify-center">
             <p class="text-[11px] text-brix-muted">Suggested from your size chart</p>
             <div class="mt-3 flex gap-1.5">
               <?php foreach ($sizes as $s): ?>
-                <span class="flex h-10 flex-1 items-center justify-center rounded-lg text-xs font-bold <?= $s === 'S' ? 'bg-brix-pink text-white' : 'bg-white text-brix-muted' ?>"><?= e($s) ?></span>
+                <span class="flex h-10 flex-1 items-center justify-center rounded-lg text-xs font-bold <?= $s === 'S' ? 'bg-brix-pink text-black' : 'glass text-brix-muted' ?>"><?= e($s) ?></span>
               <?php endforeach; ?>
             </div>
             <p class="mt-4 text-[11px] text-brix-muted">Representational example.</p>

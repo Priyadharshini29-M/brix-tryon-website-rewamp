@@ -69,7 +69,7 @@
       $('[data-acc-plus]', item).classList.toggle('hidden', open);
       $('[data-acc-minus]', item).classList.toggle('hidden', !open);
       var t = $('[data-accordion-title]', item);
-      t.classList.toggle('text-[#C93B83]', open); t.classList.toggle('text-[#2B2440]', !open);
+      t.classList.toggle('text-[#FFFFFF]', open); t.classList.toggle('text-[#F5F5F5]', !open);
     }
     items.forEach(function (item) {
       $('[data-accordion-trigger]', item).addEventListener('click', function () {
@@ -92,7 +92,7 @@
     b.addEventListener('click', function () {
       var on = b.getAttribute('aria-checked') !== 'true';
       b.setAttribute('aria-checked', String(on));
-      b.classList.toggle('bg-[#C93B83]', on); b.classList.toggle('bg-[#2B2440]/20', !on);
+      b.classList.toggle('bg-[#FFFFFF]', on); b.classList.toggle('bg-[#F5F5F5]/20', !on);
       var knob = b.firstElementChild; knob.classList.toggle('left-6', on); knob.classList.toggle('left-1', !on);
       b.dispatchEvent(new CustomEvent('brix:toggle', { bubbles: true, detail: { name: b.dataset.name || '', checked: on } }));
     });

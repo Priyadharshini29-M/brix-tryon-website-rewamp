@@ -1,4 +1,4 @@
-<section id="pricing" class="section-space relative overflow-hidden bg-[#F5F5F7]">
+<section id="pricing" class="section-space relative overflow-hidden bg-transparent">
   <?php container_open('relative'); ?>
     <?= section_heading([
         'eyebrow' => 'Pricing',

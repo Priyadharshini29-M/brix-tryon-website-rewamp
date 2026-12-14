@@ -6,7 +6,7 @@ $points = [
     'The photo is deleted when the session ends',
 ];
 ?>
-<section id="experience" class="section-space bg-[#F8F7FB] to-white text-white">
+<section id="experience" class="section-space bg-white/[.05] to-black text-white">
   <?php container_open(); ?>
     <div class="grid items-center gap-12 lg:grid-cols-2">
       <div>
@@ -28,7 +28,7 @@ $points = [
         </div>
       </div>
       <figure>
-        <img src="<?= e($media['experienceCenter']) ?>" alt="A shopper using a Brix Try-On screen in a fashion store" loading="lazy" class="h-[500px] w-full rounded-[28px] object-cover" />
+        <img src="<?= e($media['experienceCenter']) ?>" alt="A shopper using a Brix Try-On screen in a fashion store" loading="lazy" data-parallax-img class="h-[500px] w-full rounded-[28px] object-cover" />
         <figcaption class="mt-3 text-center text-[10px] text-white/40">Representational</figcaption>
       </figure>
     </div>

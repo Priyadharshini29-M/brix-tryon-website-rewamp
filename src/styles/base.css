@@ -1,0 +1,101 @@
+/* ---------- Design tokens: black & white, one typographic system ---------- */
+:root {
+  --ink: #000;
+  --ink-2: #0b0b0c;
+  --surface: #111113;
+  --surface-2: #17171a;
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --bone: #f2f2ef;
+  --mute: #a3a3a8;
+  --paper: #efefec;
+  --paper-2: #e4e4e0;
+  --paper-ink: #0b0b0c;
+  --paper-mute: #5c5c61; /* 5.6:1 on --paper (was 4.4:1) */
+  --paper-line: rgba(0, 0, 0, 0.12);
+
+  --serif: 'Instrument Serif', 'Times New Roman', serif;
+  --sans: 'Geist', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --mono: var(--sans);
+
+  --fs-display: clamp(3.2rem, min(9vw, 13vh), 9rem);
+  --fs-h2: clamp(2.2rem, min(5.6vw, 8.5vh), 5.2rem);
+  --fs-h3: clamp(1.35rem, 1.9vw, 1.8rem);
+  --fs-lede: clamp(1.05rem, 1.35vw, 1.3rem);
+  --fs-body: 1rem;
+  --fs-small: 0.8125rem;
+  --fs-mono: 0.78rem;
+
+  --gutter: clamp(20px, 4vw, 64px);
+  --section: clamp(56px, 10vh, 110px);
+  --radius: 28px;
+  --radius-sm: 16px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --max: 1360px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+/* desktop: type and rem spacing follow the screen height, so a section fits one screen */
+@media (min-width: 1024px) { html { font-size: clamp(15px, 1.05vw, 16px); } }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+body {
+  margin: 0; background: var(--ink); color: var(--bone);
+  font-family: var(--sans); font-size: var(--fs-body); line-height: 1.55;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip;
+}
+img, svg, video, canvas { display: block; max-width: 100%; }
+h1, h2, h3, h4, p, ul, figure { margin: 0; }
+ul { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; background: none; border: 0; padding: 0; }
+::selection { background: #fff; color: #000; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 6px; }
+.light :focus-visible { outline-color: #000; }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ---------- WebGL stage ---------- */
+.stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+.stage-canvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
+.stage-fallback { position: absolute; inset: 0; background: radial-gradient(60% 60% at 70% 45%, #1b1b1d 0%, #000 70%); }
+.page { position: relative; z-index: 1; }
+
+/* ---------- Type ---------- */
+.display { font-family: var(--serif); font-weight: 400; font-size: var(--fs-display); line-height: 0.92; letter-spacing: -0.03em; }
+.h2 { font-family: var(--serif); font-weight: 400; font-size: var(--fs-h2); line-height: 0.98; letter-spacing: -0.025em; }
+.h3 { font-size: var(--fs-h3); font-weight: 500; line-height: 1.15; letter-spacing: -0.015em; }
+.display em, .h2 em { font-style: italic; }
+.lede { font-size: var(--fs-lede); line-height: 1.5; color: var(--mute); max-width: 34em; }
+.mono { font-family: var(--sans); font-size: var(--fs-mono); letter-spacing: 0.1em; text-transform: uppercase; }
+.eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--sans); font-size: var(--fs-mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--mute); }
+.eyebrow .dot { width: 6px; height: 6px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(255,255,255,.12); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(255,255,255,0); } }
+.muted { color: var(--mute); }
+
+.wrap { width: 100%; max-width: calc(var(--max) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.section { position: relative; padding-block: var(--section); }
+
+/* light band (PointAI-style paper) */
+.light { background: var(--paper); color: var(--paper-ink); }
+.light .lede, .light .muted { color: var(--paper-mute); }
+.light .eyebrow { color: var(--paper-mute); }
+.light .eyebrow .dot { background: #000; box-shadow: 0 0 0 4px rgba(0,0,0,.1); }
+.band-top { border-radius: var(--radius) var(--radius) 0 0; margin-top: calc(var(--radius) * -1); position: relative; z-index: 2; }
+.band-bottom { border-radius: 0 0 var(--radius) var(--radius); }
+.dark-solid { background: var(--ink); }
+
+/* reveal helpers (set by GSAP; visible by default if JS fails) */
+.js .reveal { opacity: 0; }
+.split-line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
+.split-line > span { display: inline-block; will-change: transform; }
+.js .split-line > span { visibility: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .reveal { opacity: 1 !important; }
+  .js .split-line > span { visibility: visible !important; }
+  .eyebrow .dot { animation: none; }
+}

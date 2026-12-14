@@ -28,7 +28,7 @@
         o.setAttribute('aria-selected', String(on));
         o.querySelector('[data-ex-pill]').classList.toggle('hidden', !on);
         ['border-transparent', 'text-white'].forEach(function (k) { o.classList.toggle(k, on); });
-        ['border-[#2B2440]/15', 'bg-white/80', 'text-[#2B2440]', 'hover:border-[#C93B83]/50'].forEach(function (k) { o.classList.toggle(k, !on); });
+        ['border-[#F5F5F5]/15', 'bg-black/60', 'text-[#F5F5F5]', 'hover:border-[#FFFFFF]/50'].forEach(function (k) { o.classList.toggle(k, !on); });
       });
       render();
     });
@@ -39,7 +39,7 @@
   // Image fallback: swap broken images for a soft gradient block.
   function fallback(img) {
     var d = document.createElement('div');
-    d.className = 'bg-gradient-to-br from-[#C93B83]/10 to-[#bf5c8e]/15 ' + img.className.replace('object-cover', '');
+    d.className = 'bg-gradient-to-br from-[#FFFFFF]/10 to-[#8A8A8A]/15 ' + img.className.replace('object-cover', '');
     d.setAttribute('aria-label', img.alt);
     img.replaceWith(d);
   }

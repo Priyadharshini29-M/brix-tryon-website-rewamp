@@ -13,7 +13,7 @@ $fb = 'onerror="if(this.dataset.fb&&this.src.indexOf(this.dataset.fb)<0)this.src
 
 $op = function (string $sym, string $cls, string $extra) {
     return '<span aria-hidden="true" class="pointer-events-none absolute top-1/2 z-20 -translate-y-1/2 ' . $cls . '">'
-        . '<span ' . $extra . ' class="hero-op grid h-[22px] w-[22px] place-items-center rounded-full bg-brix-pink text-[13px] font-bold leading-none text-white shadow-md">' . $sym . '</span></span>';
+        . '<span ' . $extra . ' class="hero-op grid h-[22px] w-[22px] place-items-center rounded-full bg-brix-pink text-[13px] font-bold leading-none text-black shadow-md">' . $sym . '</span></span>';
 };
 ?>
 <style>
@@ -42,13 +42,12 @@ $op = function (string $sym, string $cls, string $extra) {
     .hero-fitting { display: none; }
   }
 </style>
-<section id="top" data-hero class="hero-play relative overflow-hidden bg-[#FBFAFD] bg-gradient-to-b from-[#C93B83]/10 via-[#C93B83]/[.05] to-white pb-20 pt-14 lg:pb-28 lg:pt-20">
+<section id="top" data-hero class="hero-play relative overflow-hidden pb-20 pt-14 lg:pb-28 lg:pt-24">
   <script type="application/json" data-hero-data><?= json_encode(['list' => $list, 'shopper' => $a['shopperPhoto'], 'shopperHis' => $a['shopperPhotoHis']], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
-  <div class="pointer-events-none absolute -right-40 top-0 h-[520px] w-[520px] rounded-full bg-brix-pink/5 blur-3xl"></div>
-  <?php container_open(); ?>
+    <?php container_open(); ?>
     <div class="grid items-center gap-14 lg:grid-cols-[.9fr_1.1fr]">
       <div class="hero-in-1">
-        <a href="<?= e(REVIEWS_URL) ?>" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-brix-ink/10 bg-white px-4 py-2 text-xs font-semibold text-brix-ink shadow-sm transition hover:border-brix-pink">
+        <a href="<?= e(REVIEWS_URL) ?>" target="_blank" rel="noreferrer" class="inline-flex items-center gap-1.5 rounded-full border border-brix-ink/10 glass px-4 py-2 text-xs font-semibold text-brix-ink shadow-sm transition hover:border-brix-pink">
           <?= icon('Star', 14, 'fill-brix-yellow text-brix-yellow') ?>
           5.0 on the Shopify App Store
         </a>
@@ -61,7 +60,7 @@ $op = function (string $sym, string $cls, string $extra) {
               'highlight' => 'try-on',
               'suffix' => 'for Shopify fashion stores.',
               'keep_together' => true,
-              'title_class' => 'text-[32px] leading-[1.12] tracking-[-.04em] min-[380px]:text-[40px] sm:text-6xl',
+              'title_class' => 'text-[32px] leading-[1.12] tracking-[-.04em] min-[380px]:text-[40px] sm:text-7xl',
           ]) ?>
         </div>
 
@@ -84,7 +83,7 @@ $op = function (string $sym, string $cls, string $extra) {
       </div>
 
       <div class="hero-in-2">
-        <div class="overflow-hidden rounded-[28px] border border-brix-ink/10 bg-white p-4 shadow-[0_30px_90px_-45px_rgba(43,36,64,.35)] sm:p-6">
+        <div class="overflow-hidden rounded-[28px] border border-brix-ink/10 glass p-4 shadow-[0_30px_90px_-45px_rgba(0,0,0,.35)] sm:p-6">
           <div class="mb-3 flex items-center justify-between gap-3">
             <p data-hero-name class="truncate text-[13px] font-semibold text-brix-ink"><?= e($g['name']) ?></p>
           </div>
@@ -101,7 +100,7 @@ $op = function (string $sym, string $cls, string $extra) {
           <div class="mt-3 grid grid-cols-3 gap-2 sm:gap-3">
             <figure>
               <div class="relative">
-                <div class="aspect-[3/4] overflow-hidden rounded-2xl bg-[#F3F0F7]">
+                <div class="aspect-[3/4] overflow-hidden rounded-2xl bg-white/[.05]">
                   <div class="hero-garment h-full w-full">
                     <img data-hero-garment src="<?= e($g['garment']) ?>" data-fb="<?= e($g['tryon']) ?>" <?= $fb ?> alt="<?= e($g['name']) ?> on the brand's product photo" class="h-full w-full object-cover" />
                   </div>
@@ -112,7 +111,7 @@ $op = function (string $sym, string $cls, string $extra) {
 
             <figure>
               <div class="relative">
-                <div class="aspect-[3/4] overflow-hidden rounded-2xl bg-[#F3F0F7]">
+                <div class="aspect-[3/4] overflow-hidden rounded-2xl bg-white/[.05]">
                   <div class="hero-shopper h-full w-full">
                     <img data-hero-shopper src="<?= e($shopper) ?>" alt="Shopper photo" class="h-full w-full object-cover" />
                   </div>
@@ -124,20 +123,20 @@ $op = function (string $sym, string $cls, string $extra) {
 
             <figure>
               <div class="relative">
-                <div class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-[#F3F0F7]">
+                <div class="relative aspect-[3/4] overflow-hidden rounded-2xl bg-white/[.05]">
                   <img data-hero-tryon src="<?= e($g['tryon']) ?>" alt="<?= e($g['name']) ?> on the shopper, AI-generated preview" class="hero-tryon h-full w-full object-cover" />
 
-                  <div aria-hidden="true" class="hero-fitting pointer-events-none absolute inset-0 grid place-items-center overflow-hidden bg-[#F3F0F7]">
-                    <div class="hero-sweep absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/70 to-transparent"></div>
-                    <span class="relative rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold text-brix-pink shadow-sm">Fitting…</span>
+                  <div aria-hidden="true" class="hero-fitting pointer-events-none absolute inset-0 grid place-items-center overflow-hidden bg-white/[.05]">
+                    <div class="hero-sweep absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-black/70 to-transparent"></div>
+                    <span class="relative rounded-full bg-black/60 px-3 py-1 text-[10px] font-semibold text-brix-pink shadow-sm">Fitting…</span>
                   </div>
 
                   <span data-hero-badges class="contents">
-                    <span class="hero-badge-a absolute left-1.5 top-1.5 rounded-full bg-brix-pink px-1.5 py-0.5 text-[9px] font-semibold leading-none text-white">AI preview</span>
-                    <span class="hero-badge-b absolute bottom-2 right-2 rounded-full bg-brix-ink px-3 py-1 text-[11px] font-semibold text-white">Size M</span>
+                    <span class="hero-badge-a absolute left-1.5 top-1.5 rounded-full bg-brix-pink px-1.5 py-0.5 text-[9px] font-semibold leading-none text-black">AI preview</span>
+                    <span class="hero-badge-b absolute bottom-2 right-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-white">Size M</span>
                   </span>
 
-                  <div data-hero-compare hidden class="absolute inset-0 z-10 bg-[#F3F0F7]">
+                  <div data-hero-compare hidden class="absolute inset-0 z-10 bg-white/[.05]">
                     <?= before_after_slider($shopper, $g['tryon'], 'Photo', 'Try on', 'h-full w-full rounded-none') ?>
                   </div>
                 </div>
@@ -151,6 +150,7 @@ $op = function (string $sym, string $cls, string $extra) {
             <p class="text-[10px] text-brix-muted">Sample garments and shopper. Representational.</p>
             <?= btn('Compare', ['variant' => 'outline', 'size' => 'sm', 'attrs' => ['data-hero-compare-btn' => true]]) ?>
           </div>
+        </div>
         </div>
       </div>
     </div>

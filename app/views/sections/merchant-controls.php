@@ -12,11 +12,11 @@ $positions = [['Full width', 'full-width'], ['Left', 'left'], ['Right', 'right']
 $hoverOptions = [['Lift', 'lift'], ['Grow', 'grow'], ['Shadow', 'shadow'], ['Fade', 'fade']];
 $animationOptions = [['Shine', 'shine'], ['Pulse', 'pulse'], ['Bounce', 'bounce'], ['None', 'none']];
 
-$selectCls = 'w-full rounded-lg border border-brix-ink/10 bg-white px-3 py-2 text-sm text-brix-ink outline-none transition focus:border-[#C93B83]';
+$selectCls = 'w-full rounded-lg border border-brix-ink/10 glass px-3 py-2 text-sm text-brix-ink outline-none transition focus:border-[#FFFFFF]';
 $labelCls = 'mb-1.5 block text-sm font-medium text-brix-ink';
 
 $panelOpen = function (string $title, string $text): void {
-    echo '<div class="flex min-w-0 flex-col rounded-xl border border-[#C93B83]/15 bg-[#FFF9FC] p-4 shadow-sm transition hover:shadow-md">'
+    echo '<div class="flex min-w-0 flex-col rounded-xl border border-[#FFFFFF]/15 bg-white/[.05] p-4 shadow-sm transition hover:shadow-md">'
         . '<h3 class="text-base font-bold text-brix-ink">' . e($title) . '</h3>'
         . '<p class="mt-1 text-[11px] leading-5 text-brix-muted">' . e($text) . '</p>'
         . '<div class="mt-4 flex-1">';
@@ -25,7 +25,7 @@ $panelClose = function (): void {
     echo '</div></div>';
 };
 ?>
-<section id="controls" data-merchant-controls class="bg-gradient-to-b from-[#C93B83]/10 via-[#C93B83]/[.05] to-white py-7 sm:py-9 lg:py-10">
+<section id="controls" data-merchant-controls class="bg-gradient-to-b from-[#FFFFFF]/10 via-[#FFFFFF]/[.05] to-black py-7 sm:py-9 lg:py-10">
   <style>
     @keyframes widgetShine {
       0% { background-position: 200% center; }
@@ -48,14 +48,14 @@ $panelClose = function (): void {
           <div>
             <p class="mb-2 text-[13px] font-medium text-brix-ink">Button colour</p>
             <div class="flex items-center gap-3">
-              <input type="color" data-mc="color" value="#C93B83" class="h-9 w-10 cursor-pointer rounded-lg border-0 bg-transparent" />
-              <span class="text-xs text-brix-muted" data-mc-out="color">#C93B83</span>
+              <input type="color" data-mc="color" value="#FFFFFF" class="h-9 w-10 cursor-pointer rounded-lg border-0 bg-transparent" />
+              <span class="text-xs text-brix-muted" data-mc-out="color">#FFFFFF</span>
             </div>
           </div>
 
           <label class="block">
             <span class="mb-2 block text-sm font-medium text-brix-ink">Corner radius · <span data-mc-out="radius">12</span>px</span>
-            <input type="range" min="0" max="28" value="12" data-mc="radius" class="w-full accent-[#C93B83]" />
+            <input type="range" min="0" max="28" value="12" data-mc="radius" class="w-full accent-[#FFFFFF]" />
           </label>
         </div>
       <?php $panelClose(); ?>
@@ -66,7 +66,7 @@ $panelClose = function (): void {
           <div class="grid grid-cols-3 gap-2">
             <?php foreach ($iconOptions as [$name, $value, $ic]): $on = $value === 'sparkle'; ?>
               <button type="button" data-mc-icon="<?= e($value) ?>"
-                class="flex flex-col items-center gap-1.5 rounded-lg border p-2 transition <?= $on ? 'border-[#C93B83] bg-[#C93B83]/5 text-[#C93B83]' : 'border-brix-ink/10 text-brix-ink/60 hover:border-[#C93B83]/40' ?>">
+                class="flex flex-col items-center gap-1.5 rounded-lg border p-2 transition <?= $on ? 'border-[#FFFFFF] bg-[#FFFFFF]/5 text-[#FFFFFF]' : 'border-brix-ink/10 text-brix-ink/60 hover:border-[#FFFFFF]/40' ?>">
                 <?= $ic ? icon($ic, 19) : '<span class="text-lg font-medium">—</span>' ?>
                 <span class="text-xs font-medium"><?= e($name) ?></span>
               </button>
@@ -108,48 +108,48 @@ $panelClose = function (): void {
 
     </div>
 
-    <div class="mx-auto mt-6 max-w-3xl rounded-xl border border-brix-ink/10 bg-white p-4 shadow-sm sm:p-5">
+    <div class="mx-auto mt-6 max-w-3xl rounded-xl border border-brix-ink/10 glass p-4 shadow-sm sm:p-5">
       <div class="text-center">
-        <p class="text-xs font-bold uppercase tracking-widest text-[#C93B83]">Live preview</p>
+        <p class="text-xs font-bold uppercase tracking-widest text-[#FFFFFF]">Live preview</p>
       </div>
 
-      <div class="mt-4 overflow-hidden rounded-2xl border border-brix-ink/10 bg-white shadow-[0_20px_50px_-25px_rgba(43,36,64,.35)]">
+      <div class="mt-4 overflow-hidden rounded-2xl border border-brix-ink/10 glass shadow-[0_20px_50px_-25px_rgba(0,0,0,.35)]">
         <!-- browser bar -->
-        <div class="flex items-center gap-3 border-b border-brix-ink/10 bg-[#F3F0F7] px-4 py-2.5">
+        <div class="flex items-center gap-3 border-b border-brix-ink/10 bg-white/[.05] px-4 py-2.5">
           <span class="flex gap-1.5"><i class="h-2.5 w-2.5 rounded-full bg-[#FF6058]"></i><i class="h-2.5 w-2.5 rounded-full bg-[#FFBD2E]"></i><i class="h-2.5 w-2.5 rounded-full bg-[#27C93F]"></i></span>
-          <span class="flex-1 truncate rounded-md bg-white px-3 py-1 text-center text-[10px] text-brix-muted">yourstore.com/products/kurta-set</span>
-          <span class="rounded-full bg-[#C93B83]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#C93B83]">Live preview</span>
+          <span class="flex-1 truncate rounded-md glass px-3 py-1 text-center text-[10px] text-brix-muted">yourstore.com/products/kurta-set</span>
+          <span class="rounded-full bg-[#FFFFFF]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#FFFFFF]">Live preview</span>
         </div>
 
         <div class="grid gap-6 p-5 sm:grid-cols-[minmax(0,.9fr)_1.1fr] sm:p-7">
-          <div class="relative overflow-hidden rounded-xl bg-[#F8F7FB]">
+          <div class="relative overflow-hidden rounded-xl bg-white/[.05]">
             <img src="/assets/img/examples/kurta-set.png" alt="Kurta set product photo" class="aspect-[4/5] w-full object-cover" loading="lazy" />
-            <span class="absolute left-3 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-semibold text-brix-ink">New</span>
+            <span class="absolute left-3 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[10px] font-semibold text-brix-ink">New</span>
           </div>
 
           <div class="flex flex-col">
             <p class="text-[10px] font-bold uppercase tracking-widest text-brix-muted/70">Ethnic wear</p>
             <h3 class="mt-1 text-xl font-bold text-brix-ink">Embroidered Kurta Set</h3>
-            <p class="mt-1 flex items-center gap-1 text-[11px] text-brix-muted"><span class="text-[#F5B301]">★★★★★</span> 4.8 · 126 reviews</p>
+            <p class="mt-1 flex items-center gap-1 text-[11px] text-brix-muted"><span class="text-[#FFFFFF]">★★★★★</span> 4.8 · 126 reviews</p>
             <p class="mt-3 text-2xl font-bold text-brix-ink">₹2,499 <span class="ml-1 text-sm font-medium text-brix-muted line-through">₹3,299</span></p>
 
             <p class="mt-5 text-[11px] font-semibold text-brix-ink">Size</p>
             <div class="mt-2 flex gap-2">
               <?php foreach (['XS', 'S', 'M', 'L', 'XL'] as $i => $sz): ?>
-                <span class="flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-semibold <?= $sz === 'M' ? 'border-brix-ink bg-brix-ink text-white' : 'border-brix-ink/15 text-brix-ink' ?>"><?= $sz ?></span>
+                <span class="flex h-9 w-9 items-center justify-center rounded-lg border text-xs font-semibold <?= $sz === 'M' ? 'border-brix-ink bg-white/10 text-white' : 'border-brix-ink/15 text-brix-ink' ?>"><?= $sz ?></span>
               <?php endforeach; ?>
             </div>
 
             <div data-mc-wrap class="mt-5 flex w-fit justify-end ml-auto">
               <button type="button" data-mc-btn
                 class="relative flex items-center justify-center gap-2 overflow-hidden px-5 py-3 text-sm font-bold text-white shadow-md transition-all duration-300 hover:-translate-y-1 w-fit"
-                style="background-color:#C93B83;border-radius:12px;--widget-color:#C93B83">
+                style="background-color:#FFFFFF;border-radius:12px;--widget-color:#FFFFFF">
                 <span data-mc-btn-icon class="inline-flex" style="color:#ffffff"><?= icon('Sparkles', 18) ?></span>
                 <span data-mc-btn-label>Try On This Look</span>
               </button>
             </div>
 
-            <div class="mt-3 flex items-center justify-center rounded-xl bg-brix-ink px-5 py-3 text-sm font-semibold text-white">Add to cart</div>
+            <div class="mt-3 flex items-center justify-center rounded-xl bg-white/10 px-5 py-3 text-sm font-semibold text-white">Add to cart</div>
           </div>
         </div>
       </div>

@@ -19,7 +19,7 @@
       var cost = onFree ? 0 : PRICE + extra * EXTRA;
       var per = tryons > 0 ? cost / tryons : 0;
       var pct = tryons / MAX * 100;
-      range.style.background = 'linear-gradient(to right,#C93B83 ' + pct + '%,rgba(43,36,64,.12) ' + pct + '%)';
+      range.style.background = 'linear-gradient(to right,#FFFFFF ' + pct + '%,rgba(0,0,0,.12) ' + pct + '%)';
       q('[data-est-tryons]').textContent = tryons;
       var c = q('[data-est-cost]');
       c.textContent = money(cost);

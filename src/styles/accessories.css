@@ -1,0 +1,15 @@
+/* Accessories try-on preview (Solutions) */
+.acc { width: min(100%, 480px); margin: 0; display: grid; gap: 14px; }
+.acc__stage { position: relative; aspect-ratio: 4 / 5; border-radius: 26px; overflow: hidden; background: #e9e7e3; box-shadow: 0 30px 60px -30px rgba(0,0,0,.55); touch-action: pan-y; }
+.acc__photo { position: absolute; max-width: none; height: auto; display: block; user-select: none; pointer-events: none; }
+.acc__canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.acc__count { position: absolute; left: 14px; top: 14px; margin: 0; padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.62); color: #fff; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; backdrop-filter: blur(6px); }
+.acc__chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.acc__chip { display: grid; justify-items: center; gap: 6px; padding: 10px 6px; border-radius: 14px; border: 1px solid rgba(0,0,0,.12); background: #fff; color: #0b0b0c; font: inherit; font-size: .78rem; line-height: 1.2; cursor: pointer; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.acc__chip svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.acc__chip:hover:not(:disabled) { transform: translateY(-2px); border-color: #0b0b0c; }
+.acc__chip.is-on { background: #0b0b0c; color: #fff; border-color: #0b0b0c; }
+.acc__chip:disabled { opacity: .5; cursor: default; }
+.acc__chip:focus-visible { outline: 2px solid #0b0b0c; outline-offset: 2px; }
+.acc figcaption { color: #6b6b70; font-size: .72rem; letter-spacing: .06em; text-transform: uppercase; text-align: center; }
+@media (max-width: 520px) { .acc__chips { grid-template-columns: repeat(2, 1fr); } }

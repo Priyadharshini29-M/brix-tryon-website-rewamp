@@ -8,7 +8,7 @@
   // ================= Widget customiser =================
   var mc = $('[data-merchant-controls]');
   if (mc) {
-    var state = { label: 'Try On This Look', color: '#C93B83', radius: 12, icon: 'sparkle', iconColor: '#ffffff', position: 'right', hover: 'lift', animation: 'none' };
+    var state = { label: 'Try On This Look', color: '#FFFFFF', radius: 12, icon: 'sparkle', iconColor: '#ffffff', position: 'right', hover: 'lift', animation: 'none' };
     var positionClasses = {
       'full-width': 'w-full justify-center',
       left: 'w-fit justify-start',
@@ -18,8 +18,8 @@
     };
     var hoverClasses = { lift: 'hover:-translate-y-1', grow: 'hover:scale-105', shadow: 'hover:shadow-xl', fade: 'hover:opacity-70' };
     var animationClasses = { shine: 'widget-shine', pulse: 'animate-pulse', bounce: 'animate-bounce', none: '' };
-    var iconOn = 'border-[#C93B83] bg-[#C93B83]/5 text-[#C93B83]';
-    var iconOff = 'border-brix-ink/10 text-brix-ink/60 hover:border-[#C93B83]/40';
+    var iconOn = 'border-[#FFFFFF] bg-[#FFFFFF]/5 text-[#FFFFFF]';
+    var iconOff = 'border-brix-ink/10 text-brix-ink/60 hover:border-[#FFFFFF]/40';
 
     var wrap = $('[data-mc-wrap]', mc), btn = $('[data-mc-btn]', mc);
     var btnIcon = $('[data-mc-btn-icon]', mc), btnLabel = $('[data-mc-btn-label]', mc);
@@ -78,7 +78,7 @@
   var prompt = $('[data-sc-prompt]', sc), tableWrap = $('[data-sc-table]', sc), loadingEl = $('[data-sc-loading]', sc);
   var head = $('[data-sc-head]', sc), rowsEl = $('[data-sc-rows]', sc), countEl = $('[data-sc-count]', sc);
   var genBtn = $('[data-sc-generate]', sc), genLabel = $('[data-sc-gen-label]', sc);
-  var cellCls = 'w-full rounded-lg border border-brix-ink/10 bg-white px-2 py-1.5 text-sm text-brix-ink outline-none focus:border-[#C93B83] focus:ring-2 focus:ring-[#C93B83]/10';
+  var cellCls = 'w-full rounded-lg border border-brix-ink/10 glass px-2 py-1.5 text-sm text-brix-ink outline-none focus:border-[#FFFFFF] focus:ring-2 focus:ring-[#FFFFFF]/10';
   var esc = function (s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); };
 
   function pickPreset(text) {
@@ -87,11 +87,11 @@
   }
 
   function renderTable(animate) {
-    var h = '<table class="w-full text-sm"><thead><tr class="bg-brix-ink text-left text-xs text-white"><th class="px-4 py-3 font-semibold">Size</th>';
+    var h = '<table class="w-full text-sm"><thead><tr class="bg-white/10 text-left text-xs text-white"><th class="px-4 py-3 font-semibold">Size</th>';
     chart.cols.forEach(function (c) { h += '<th class="px-4 py-3 font-semibold">' + esc(c) + ' (cm)</th>'; });
     h += '</tr></thead><tbody>';
     chart.rows.forEach(function (row, r) {
-      h += '<tr class="border-t border-brix-ink/10 ' + (r % 2 ? 'bg-[#F8F7FB]' : 'bg-white') + '"' +
+      h += '<tr class="border-t border-brix-ink/10 ' + (r % 2 ? 'bg-white/[.05]' : 'glass') + '"' +
         (animate ? ' style="opacity:0;transform:translateX(-14px);transition:opacity .4s ease ' + (r * 0.12) + 's,transform .4s ease ' + (r * 0.12) + 's"' : '') + '>';
       row.forEach(function (cell, c) {
         h += '<td class="px-4 py-3 ' + (c === 0 ? 'font-bold text-brix-pink' : 'text-brix-ink') + '">' + (cell ? esc(cell) : '—') + '</td>';
@@ -147,7 +147,7 @@
     rowsEl.scrollTop = rowsEl.scrollHeight;
   });
 
-  var activeTab = 'text-white bg-brix-pink', inactiveTab = 'text-brix-muted';
+  var activeTab = 'text-black bg-brix-pink', inactiveTab = 'text-brix-muted';
   $$('[data-sc-mode]', sc).forEach(function (b) {
     b.addEventListener('click', function () {
       mode = b.dataset.scMode;

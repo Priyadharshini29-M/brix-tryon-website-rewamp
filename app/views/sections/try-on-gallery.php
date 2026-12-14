@@ -2,7 +2,7 @@
 $examples = data('examples')['examples'];
 $row = array_merge($examples, $examples);
 ?>
-<section id="gallery" class="section-space overflow-hidden bg-gradient-to-b from-[#C93B83]/10 via-[#C93B83]/[.05] to-white">
+<section id="gallery" class="section-space overflow-hidden bg-gradient-to-b from-[#FFFFFF]/10 via-[#FFFFFF]/[.05] to-black">
   <?php container_open(); ?>
     <?= section_heading([
         'eyebrow' => 'Every garment',
@@ -17,7 +17,7 @@ $row = array_merge($examples, $examples);
     <div class="flex w-max animate-marquee gap-4 pr-4 hover:[animation-play-state:paused]">
       <?php foreach ($row as $item): ?>
         <figure class="relative w-56 shrink-0 overflow-hidden rounded-[22px] sm:w-64">
-          <img src="<?= e($item['looks'][0]['tryon']) ?>" alt="<?= e($item['title']) ?> try on example" loading="lazy" class="aspect-[3/4] w-full object-cover" />
+          <img src="<?= e($item['looks'][0]['tryon']) ?>" alt="<?= e($item['title']) ?> try on example" loading="lazy" data-parallax-img class="aspect-[3/4] w-full object-cover" />
           <div class="absolute inset-0 bg-gradient-to-t from-brix-ink/70 via-transparent to-transparent"></div>
           <figcaption class="absolute bottom-4 left-4 right-4">
             <p class="text-[13px] font-semibold text-white"><?= e($item['title']) ?></p>

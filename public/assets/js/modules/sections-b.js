@@ -4,7 +4,7 @@
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
 
   // ---- Privacy: shopper / merchant tabs --------------------------------
-  var ON = ['bg-gradient-to-r', 'from-[#C93B83]', 'to-[#bf5c8e]', 'text-white', 'shadow-[0_10px_24px_-10px_rgba(201,59,131,0.7)]'];
+  var ON = ['bg-gradient-to-r', 'from-[#FFFFFF]', 'to-[#8A8A8A]', 'text-white', 'shadow-[0_10px_24px_-10px_rgba(255,255,255,0.7)]'];
   var OFF = ['text-brix-muted', 'hover:text-brix-ink'];
   $$('[data-privacy-tabs]').forEach(function (root) {
     var tabs = $$('[data-tab]', root), panels = $$('[data-panel]', root);

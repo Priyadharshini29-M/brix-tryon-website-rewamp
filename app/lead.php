@@ -67,17 +67,41 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 $config = require __DIR__ . '/config.php';
 
-$type = ($_POST['type'] ?? 'access') === 'newsletter' ? 'newsletter' : 'access';
-$fields = $type === 'newsletter'
-    ? ['email']
-    : ['firstName', 'lastName', 'phone', 'email', 'company', 'shop'];
+// access = Book a demo form; contact = footer "Get in touch" (name, phone, email, message); newsletter = email only;
+// roi = "Email me my ROI estimate" on the Pricing calculator (email + a one-line summary of the estimate).
+$type = in_array($_POST['type'] ?? '', ['newsletter', 'contact', 'roi'], true) ? $_POST['type'] : 'access';
+$fields = [
+    'newsletter' => ['email'],
+    'roi' => ['email'],
+    'contact' => ['firstName', 'phone', 'email'],
+    'access' => ['firstName', 'lastName', 'phone', 'email', 'company', 'shop'],
+][$type];
 
 $row = ['type' => $type, 'at' => date('c')];
 foreach ($fields as $f) {
     $row[$f] = trim(mb_substr((string) ($_POST[$f] ?? ''), 0, 255));
 }
 
-$required = $type === 'newsletter' ? ['email'] : ['firstName', 'lastName', 'phone', 'email', 'company'];
+if ($type === 'contact' || $type === 'roi') {
+    $row['message'] = trim(mb_substr((string) ($_POST['message'] ?? ''), 0, 2000));
+}
+if ($type === 'access') {
+    // Demo form extras: chosen features (whitelisted), business type, free-text message.
+    $allowedFeatures = ['virtual-try-on', 'size-recommendation', 'ai-catalogue', 'mix-and-match', 'digital-twin', 'accessories'];
+    $picked = $_POST['features'] ?? [];
+    $row['features'] = implode(',', array_values(array_intersect($allowedFeatures, is_array($picked) ? $picked : [])));
+    $allowedBusiness = ['Shopify store', 'WooCommerce store', 'Other website', 'Marketplace'];
+    $business = (string) ($_POST['businessType'] ?? '');
+    $row['businessType'] = in_array($business, $allowedBusiness, true) ? $business : '';
+    $row['message'] = trim(mb_substr((string) ($_POST['message'] ?? ''), 0, 2000));
+}
+
+$required = [
+    'newsletter' => ['email'],
+    'roi' => ['email'],
+    'contact' => ['firstName', 'phone', 'email'],
+    'access' => ['firstName', 'lastName', 'phone', 'email', 'company'],
+][$type];
 foreach ($required as $f) {
     if ($row[$f] === '') {
         lead_json(422, ['ok' => false, 'error' => "Missing field: $f"]);
@@ -107,8 +131,11 @@ if ($config['LEADS_SHEET_URL'] !== '') {
         'phone' => $row['phone'] ?? '',
         'company' => $row['company'] ?? '',
         'shop' => $row['shop'] ?? '',
+        'features' => $row['features'] ?? '',
+        'businessType' => $row['businessType'] ?? '',
+        'message' => $row['message'] ?? '',
         'consent' => '1',
-        'source' => $type === 'newsletter' ? 'Website newsletter' : 'Website Get Access',
+        'source' => ['newsletter' => 'Website newsletter', 'contact' => 'Website contact form', 'roi' => 'Website ROI estimate', 'access' => 'Website Book a demo'][$type],
         'submittedAt' => $row['at'],
     ]);
     $sheet['ok'] = $ok;

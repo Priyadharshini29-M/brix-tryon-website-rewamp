@@ -15,7 +15,7 @@ $items = array_map(fn($i) => ['question' => $i[0], 'answer' => $i[1]], $items);
 $half = (int) ceil(count($items) / 2);
 $columns = [array_slice($items, 0, $half), array_slice($items, $half)];
 ?>
-<section id="faq" class="section-space bg-[#F8F7FB]">
+<section id="faq" class="section-space bg-white/[.05]">
   <?php container_open(); ?>
     <?= section_heading(['title' => 'Questions,', 'highlight' => 'answered']) ?>
     <div class="mx-auto mt-5 h-px w-27 bg-brix-pink"></div>

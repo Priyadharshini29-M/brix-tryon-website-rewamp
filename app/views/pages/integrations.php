@@ -52,20 +52,20 @@ $count = function (string $t) use ($INTEGRATIONS): int {
 $integrationCard = function (array $item, bool $withData = false): string {
     $soon = !empty($item['soon']);
     $attrs = $withData ? ' data-int-card data-tab="' . e($item['tab']) . '" data-text="' . e(mb_strtolower($item['name'] . ' ' . $item['tag'] . ' ' . $item['text'])) . '"' : '';
-    $h = '<article class="rounded-2xl border border-[#E4E4E7] bg-white p-5 transition hover:border-[#D4D4D8] hover:shadow-sm' . ($soon ? ' opacity-80' : '') . '"' . $attrs . '>';
-    $h .= '<div class="flex items-center justify-between gap-2"><span class="rounded-md bg-[#F4F4F5] px-2.5 py-1 text-xs font-medium text-[#52525B]">' . e($item['tag']) . '</span>';
+    $h = '<article class="rounded-2xl border border-white/10 glass p-5 transition hover:border-[#D4D4D8] hover:shadow-sm' . ($soon ? ' opacity-80' : '') . '"' . $attrs . '>';
+    $h .= '<div class="flex items-center justify-between gap-2"><span class="rounded-md bg-white/[.06] px-2.5 py-1 text-xs font-medium text-[#A3A3A3]">' . e($item['tag']) . '</span>';
     if ($soon) {
-        $h .= '<span class="text-xs text-[#71717A]">Coming soon</span>';
+        $h .= '<span class="text-xs text-[#8A8A8A]">Coming soon</span>';
     }
     $h .= '</div><div class="mt-3 flex gap-4">'
         . '<span aria-hidden="true" class="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-lg font-bold text-white" style="background-color:' . e($item['color']) . '">' . e($item['letter']) . '</span>'
-        . '<div><h4 class="text-[15px] font-semibold text-[#18181B]">' . e($item['name']) . '</h4><p class="mt-1.5 text-[13px] leading-6 text-[#52525B]">' . e($item['text']) . '</p></div>'
+        . '<div><h4 class="text-[15px] font-semibold text-[#F5F5F5]">' . e($item['name']) . '</h4><p class="mt-1.5 text-[13px] leading-6 text-[#A3A3A3]">' . e($item['text']) . '</p></div>'
         . '</div></article>';
     return $h;
 };
 
-$pillOn = 'bg-white text-[#18181B] shadow-sm';
-$pillOff = 'text-[#52525B] hover:text-[#18181B]';
+$pillOn = 'glass text-[#F5F5F5] shadow-sm';
+$pillOff = 'text-[#A3A3A3] hover:text-[#F5F5F5]';
 $pillBase = 'relative flex items-center gap-2 rounded-lg px-5 py-2.5 transition';
 $grid = 'mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3';
 
@@ -78,7 +78,7 @@ $steps = [
 <style>
   @keyframes bx-fill { from { width: 0 } to { width: 100% } }
   @keyframes bx-bubble { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
-  @keyframes bx-ring { from { box-shadow: 0 0 0 0 rgba(201,59,131,.4) } to { box-shadow: 0 0 0 12px rgba(201,59,131,0) } }
+  @keyframes bx-ring { from { box-shadow: 0 0 0 0 rgba(255,255,255,.4) } to { box-shadow: 0 0 0 12px rgba(255,255,255,0) } }
   @keyframes bx-bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
   @keyframes bx-grow { from { transform: scaleY(0) } to { transform: scaleY(1) } }
   .bx-fill { animation: bx-fill 1.6s ease both }
@@ -90,9 +90,9 @@ $steps = [
 </style>
 
 <div class="bg-brand-soft relative overflow-hidden">
-  <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-40 top-10 h-[460px] w-[460px] rounded-full bg-[#C93B83]/20 blur-3xl"></div>
-  <div aria-hidden="true" class="animate-float pointer-events-none absolute -right-44 top-[35%] h-[520px] w-[520px] rounded-full bg-[#bf5c8e]/20 blur-3xl [animation-delay:-5s]"></div>
-  <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-24 bottom-10 h-[420px] w-[420px] rounded-full bg-[#bf5c8e]/20 blur-3xl [animation-delay:-9s]"></div>
+  <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-40 top-10 h-[460px] w-[460px] rounded-full bg-[#FFFFFF]/20 blur-3xl"></div>
+  <div aria-hidden="true" class="animate-float pointer-events-none absolute -right-44 top-[35%] h-[520px] w-[520px] rounded-full bg-[#8A8A8A]/20 blur-3xl [animation-delay:-5s]"></div>
+  <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-24 bottom-10 h-[420px] w-[420px] rounded-full bg-[#8A8A8A]/20 blur-3xl [animation-delay:-9s]"></div>
 
   <div class="relative">
 
@@ -106,7 +106,7 @@ $steps = [
               'highlight' => 'with a reminder after 30 minutes.',
           ]) ?>
           <div class="mt-8 flex justify-center">
-            <div class="inline-flex rounded-xl bg-white p-1 text-sm font-semibold shadow-sm" role="tablist" aria-label="Reminder channel">
+            <div class="inline-flex rounded-xl glass p-1 text-sm font-semibold shadow-sm" role="tablist" aria-label="Reminder channel">
               <?php foreach ([['whatsapp', 'WhatsApp', 'MessageCircle'], ['email', 'Email', 'Mail']] as $n => [$key, $label, $ic]): ?>
                 <button type="button" role="tab" data-rem-ch="<?= $key ?>" aria-selected="<?= $n === 0 ? 'true' : 'false' ?>"
                   data-on="<?= e($pillOn) ?>" data-off="<?= e($pillOff) ?>"
@@ -118,23 +118,23 @@ $steps = [
           </div>
         </div>
 
-        <div class="relative mt-12 overflow-hidden rounded-[32px] bg-brix-ink px-6 py-10 shadow-[0_40px_90px_-50px_rgba(43,36,64,.9)] sm:px-10 lg:px-14 lg:py-14"<?= reveal() ?>>
-          <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#C93B83]/40 blur-3xl"></div>
-          <div aria-hidden="true" class="animate-float pointer-events-none absolute -bottom-28 right-0 h-80 w-80 rounded-full bg-[#3F94EC]/30 blur-3xl [animation-delay:-6s]"></div>
+        <div class="relative mt-12 overflow-hidden rounded-[32px] bg-white/10 px-6 py-10 shadow-[0_40px_90px_-50px_rgba(0,0,0,.9)] sm:px-10 lg:px-14 lg:py-14"<?= reveal() ?>>
+          <div aria-hidden="true" class="animate-float pointer-events-none absolute -left-24 -top-24 h-72 w-72 rounded-full bg-[#FFFFFF]/40 blur-3xl"></div>
+          <div aria-hidden="true" class="animate-float pointer-events-none absolute -bottom-28 right-0 h-80 w-80 rounded-full bg-[#FFFFFF]/30 blur-3xl [animation-delay:-6s]"></div>
 
           <div class="relative grid items-center gap-12 lg:grid-cols-[1.05fr_.95fr]">
           <div class="order-2 lg:order-1">
-            <p class="text-[11px] font-bold uppercase tracking-[.2em] text-[#F5B301]">How the reminder works</p>
+            <p class="text-[11px] font-bold uppercase tracking-[.2em] text-[#FFFFFF]">How the reminder works</p>
             <h3 class="mt-3 max-w-md text-2xl font-bold leading-snug text-white sm:text-3xl">Three steps, fully automatic.</h3>
             <p class="mt-3 max-w-md text-[13px] leading-6 text-white/60">No manual follow-up. Brix saves the look and brings the shopper back on its own.</p>
 
             <ol class="relative mt-9">
-              <span aria-hidden="true" class="bx-line absolute bottom-8 left-[27px] top-8 w-px origin-top bg-gradient-to-b from-[#C93B83] via-[#C93B83]/50 to-[#3F94EC]/60"></span>
+              <span aria-hidden="true" class="bx-line absolute bottom-8 left-[27px] top-8 w-px origin-top bg-gradient-to-b from-[#FFFFFF] via-[#FFFFFF]/50 to-[#FFFFFF]/60"></span>
               <?php foreach ($steps as $i => [$ic, $title, $text]): ?>
                 <li class="relative flex gap-5 pb-8 last:pb-0">
                   <span class="bx-ring relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white backdrop-blur" style="animation-delay:<?= $i * 0.5 ?>s">
                     <?= int_icon($ic, 22) ?>
-                    <span class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#C93B83] text-[10px] font-bold text-white"><?= $i + 1 ?></span>
+                    <span class="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#FFFFFF] text-[10px] font-bold text-black"><?= $i + 1 ?></span>
                   </span>
                   <div class="pt-1">
                     <h4 class="text-base font-semibold text-white"><?= e($title) ?></h4>
@@ -158,16 +158,16 @@ $steps = [
 
           <div class="order-first lg:order-last">
             <div class="relative">
-              <div aria-hidden="true" class="animate-float absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#C93B83]/50 to-[#3F94EC]/40 blur-3xl"></div>
+              <div aria-hidden="true" class="animate-float absolute left-1/2 top-1/2 -z-10 h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full bg-gradient-to-br from-[#FFFFFF]/50 to-[#FFFFFF]/40 blur-3xl"></div>
               <div class="bx-bob">
-                <div class="mx-auto w-full max-w-[310px] overflow-hidden rounded-[32px] border-[5px] border-brix-ink/10 bg-white shadow-[0_30px_80px_-40px_rgba(43,36,64,0.5)]">
+                <div class="mx-auto w-full max-w-[310px] overflow-hidden rounded-[32px] border-[5px] border-brix-ink/10 glass shadow-[0_30px_80px_-40px_rgba(0,0,0,0.5)]">
                   <div class="border-b border-brix-ink/10 px-4 py-3">
                     <div class="flex items-center justify-between text-[10px] font-semibold text-brix-muted">
                       <span>Try-on saved</span>
                       <span>30 min later</span>
                     </div>
                     <div class="mt-2 h-1 overflow-hidden rounded-full bg-brix-ink/10">
-                      <div data-rem-progress class="bx-fill h-full rounded-full bg-gradient-to-r from-[#C93B83] to-[#bf5c8e]"></div>
+                      <div data-rem-progress class="bx-fill h-full rounded-full bg-gradient-to-r from-[#FFFFFF] to-[#8A8A8A]"></div>
                     </div>
                   </div>
 
@@ -181,34 +181,34 @@ $steps = [
                       </div>
                     </div>
                     <div class="min-h-[350px] space-y-3 p-3">
-                      <p class="mx-auto w-fit rounded-md bg-white/80 px-3 py-1 text-[9px] text-brix-muted shadow-sm">Today</p>
-                      <div class="bx-bubble max-w-[95%] rounded-xl rounded-tl-sm bg-white p-2.5 shadow-sm">
+                      <p class="mx-auto w-fit rounded-md bg-black/60 px-3 py-1 text-[9px] text-brix-muted shadow-sm">Today</p>
+                      <div class="bx-bubble max-w-[95%] rounded-xl rounded-tl-sm glass p-2.5 shadow-sm">
                         <div class="mt-2 overflow-hidden rounded-lg">
                           <img src="<?= e($sampleImg) ?>" alt="Try-on look sent in the reminder" class="block h-40 w-full max-w-[160px] rounded-lg object-cover object-top" />
                         </div>
                         <p class="text-[13px] mt-3 font-bold text-brix-ink">Hi Sam!! Your next favourite look is waiting!</p>
                         <p class="mt-1.5 text-[11px] leading-5 text-brix-muted">Remember the <?= e($sampleTitle) ?> you tried on? Your look is ready. Take another look and make it yours!</p>
                         <p class="mt-1.5 text-[11px] leading-5 text-brix-muted">Great looks don't wait. Grab yours before it's gone! ✨</p>
-                        <p class="mt-2 rounded-lg bg-brix-pink py-2.5 text-center text-[11px] font-bold text-white">Grab your Look</p>
+                        <p class="mt-2 rounded-lg bg-brix-pink py-2.5 text-center text-[11px] font-bold text-black">Grab your Look</p>
                         <p class="mt-2 flex items-center justify-end gap-1 text-[9px] text-brix-muted">Sent automatically <?= int_icon('CheckCheck', 12, 'text-[#53A8CF]') ?></p>
                       </div>
                     </div>
                   </div>
 
                   <!-- Email -->
-                  <div data-rem-panel="email" hidden class="bg-[#F5F4F8]">
-                    <div class="flex items-center justify-between border-b border-brix-ink/10 bg-white px-4 py-3">
+                  <div data-rem-panel="email" hidden class="bg-white/[.06]">
+                    <div class="flex items-center justify-between border-b border-brix-ink/10 glass px-4 py-3">
                       <div class="flex items-center gap-2">
                         <?= int_icon('Mail', 17, 'text-brix-ink') ?>
                         <span class="text-sm font-bold text-brix-ink">Inbox</span>
                       </div>
                       <span class="text-[10px] text-brix-muted">Email</span>
                     </div>
-                    <div class="bx-bubble min-h-[350px] bg-white p-3">
+                    <div class="bx-bubble min-h-[350px] glass p-3">
                       <p class="text-[9px] font-semibold uppercase tracking-wider text-brix-muted">New message</p>
                       <h3 class="mt-2 text-sm font-bold leading-5 text-brix-ink">Your try-on is ready. Your look is waiting!</h3>
                       <div class="mt-3 flex items-center gap-2 border-b border-brix-ink/10 pb-3">
-                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brix-pink text-xs font-bold text-white">Z</span>
+                        <span class="flex h-8 w-8 items-center justify-center rounded-full bg-brix-pink text-xs font-bold text-black">Z</span>
                         <div>
                           <p class="text-[11px] font-semibold text-brix-ink">ZingBot</p>
                           <p class="text-[9px] text-brix-muted">To: You</p>
@@ -220,7 +220,7 @@ $steps = [
                         <div class="mt-3 overflow-hidden rounded-lg">
                           <img src="<?= e($sampleImg) ?>" alt="Try-on look sent in the reminder" class="block h-40 w-full max-w-[160px] rounded-lg object-cover object-top" />
                         </div>
-                        <p class="mt-3 rounded-lg bg-brix-pink py-2.5 text-center text-[11px] font-bold text-white">Grab your order</p>
+                        <p class="mt-3 rounded-lg bg-brix-pink py-2.5 text-center text-[11px] font-bold text-black">Grab your order</p>
                         <p class="mt-3 text-center text-[9px] text-brix-muted">Sent automatically by ZingBot</p>
                       </div>
                     </div>
@@ -247,8 +247,8 @@ $steps = [
           ]) ?>
         </div>
 
-        <div class="mt-12 overflow-hidden rounded-[24px] border border-[#E4E4E7] bg-[#F5F5F5] shadow-[0_30px_80px_-50px_rgba(24,24,27,0.35)]"<?= reveal() ?>>
-          <div class="flex items-center gap-2 border-b border-[#E4E4E7] bg-white px-4 py-3">
+        <div class="mt-12 overflow-hidden rounded-[24px] border border-white/10 bg-[#F5F5F5] shadow-[0_30px_80px_-50px_rgba(24,24,27,0.35)]"<?= reveal() ?>>
+          <div class="flex items-center gap-2 border-b border-white/10 glass px-4 py-3">
             <span class="h-2.5 w-2.5 rounded-full bg-brix-ink/15"></span>
             <span class="h-2.5 w-2.5 rounded-full bg-brix-ink/15"></span>
             <span class="h-2.5 w-2.5 rounded-full bg-brix-ink/15"></span>
@@ -261,7 +261,7 @@ $steps = [
                data-t-integrations="Connect the tools you already use to get more from your virtual try-on."
                data-t-leads="Every shopper who left their details in the try-on, with the product they tried and their look.">Connect the tools you already use to get more from your virtual try-on.</p>
 
-            <div class="inline-flex rounded-xl bg-[#ECEDF3] p-1 text-sm font-semibold" role="tablist">
+            <div class="inline-flex rounded-xl bg-white/[.05] p-1 text-sm font-semibold" role="tablist">
               <?php foreach ([['integrations', 'Integrations', null], ['leads', 'Leads', '50']] as $n => [$key, $label, $badgeTxt]): ?>
                 <button type="button" role="tab" data-int-view="<?= $key ?>" aria-selected="<?= $n === 0 ? 'true' : 'false' ?>"
                   data-on="<?= e($pillOn) ?>" data-off="<?= e($pillOff) ?>"
@@ -269,7 +269,7 @@ $steps = [
                   <span class="relative flex items-center gap-2">
                     <?= e($label) ?>
                     <?php if ($badgeTxt): ?>
-                      <span data-badge data-on="bg-[#E4E4E7]" data-off="bg-[#E4E4E7]" class="rounded-full px-2 py-0.5 text-[11px] font-semibold text-[#52525B] bg-[#E4E4E7]"><?= e($badgeTxt) ?></span>
+                      <span data-badge data-on="bg-white/[.05]" data-off="bg-white/[.05]" class="rounded-full px-2 py-0.5 text-[11px] font-semibold text-[#A3A3A3] bg-white/[.05]"><?= e($badgeTxt) ?></span>
                     <?php endif; ?>
                   </span>
                 </button>
@@ -284,32 +284,32 @@ $steps = [
 
             <!-- Integrations view -->
             <div data-int-panel="integrations">
-              <div class="mt-12 flex items-center justify-between gap-3 border-b border-[#E4E4E7]">
+              <div class="mt-12 flex items-center justify-between gap-3 border-b border-white/10">
                 <div class="-mb-px flex gap-6 overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist">
                   <?php foreach ($TABS as $n => $t): $active = $n === 0; ?>
                     <button type="button" role="tab" data-int-tab="<?= e($t) ?>" aria-selected="<?= $active ? 'true' : 'false' ?>"
-                      class="relative flex shrink-0 items-center gap-2 pb-4 text-[15px] font-medium transition <?= $active ? 'text-[#18181B] font-semibold' : 'text-[#71717A] hover:text-[#18181B]' ?>">
-                      <span data-underline class="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-[#18181B]<?= $active ? '' : ' hidden' ?>"></span>
+                      class="relative flex shrink-0 items-center gap-2 pb-4 text-[15px] font-medium transition <?= $active ? 'text-[#F5F5F5] font-semibold' : 'text-[#8A8A8A] hover:text-[#F5F5F5]' ?>">
+                      <span data-underline class="absolute inset-x-0 -bottom-px h-0.5 rounded-full bg-white/10<?= $active ? '' : ' hidden' ?>"></span>
                       <?= e($t) ?>
-                      <span data-count class="rounded-full px-2 py-0.5 text-[11px] font-semibold <?= $active ? 'bg-[#18181B] text-white' : 'bg-[#ECEDF3] text-[#52525B]' ?>"><?= $count($t) ?></span>
+                      <span data-count class="rounded-full px-2 py-0.5 text-[11px] font-semibold <?= $active ? 'bg-white/10 text-white' : 'bg-white/[.05] text-[#A3A3A3]' ?>"><?= $count($t) ?></span>
                     </button>
                   <?php endforeach; ?>
                 </div>
 
                 <div class="relative mb-3 flex items-center">
                   <input type="search" data-int-search placeholder="Search integrations" aria-label="Search integrations" hidden
-                    class="mr-2 w-44 rounded-lg border border-[#E4E4E7] bg-white px-3 py-2 text-sm text-[#18181B] outline-none focus:border-[#18181B] sm:w-56" />
-                  <button type="button" data-int-search-toggle aria-label="Search" class="flex h-10 w-10 items-center justify-center rounded-lg border border-[#E4E4E7] bg-white text-[#52525B] transition hover:text-[#18181B]"><?= int_icon('Search', 16) ?></button>
+                    class="mr-2 w-44 rounded-lg border border-white/10 glass px-3 py-2 text-sm text-[#F5F5F5] outline-none focus:border-[#F5F5F5] sm:w-56" />
+                  <button type="button" data-int-search-toggle aria-label="Search" class="flex h-10 w-10 items-center justify-center rounded-lg border border-white/10 glass text-[#A3A3A3] transition hover:text-[#F5F5F5]"><?= int_icon('Search', 16) ?></button>
                 </div>
               </div>
 
               <!-- Grouped (All, no search) -->
               <div data-int-groups>
-                <h4 class="mt-8 text-base font-semibold text-[#18181B]">Recommended for you</h4>
+                <h4 class="mt-8 text-base font-semibold text-[#F5F5F5]">Recommended for you</h4>
                 <div class="<?= $grid ?>">
                   <?php foreach ($INTEGRATIONS as $i) { if (!empty($i['recommended'])) echo $integrationCard($i); } ?>
                 </div>
-                <h4 class="mt-10 text-base font-semibold text-[#18181B]">More integrations</h4>
+                <h4 class="mt-10 text-base font-semibold text-[#F5F5F5]">More integrations</h4>
                 <div class="<?= $grid ?>">
                   <?php foreach ($INTEGRATIONS as $i) { if (empty($i['recommended'])) echo $integrationCard($i); } ?>
                 </div>
@@ -329,7 +329,7 @@ $steps = [
     <!-- ============ CTA ============ -->
     <section class="py-10 sm:py-12">
       <?php container_open(); ?>
-        <div class="animate-gradient mx-auto max-w-3xl rounded-[32px] border border-white/60 bg-gradient-to-r from-[#FBBAD6] via-[#E5C4E8] to-[#B7D5FB] p-8 text-center shadow-[0_30px_80px_-40px_rgba(201,59,131,0.6)] sm:p-10"<?= reveal() ?>>
+        <div class="animate-gradient mx-auto max-w-3xl rounded-[32px] border border-white/15 bg-gradient-to-r from-[#D4D4D8] via-[#A3A3A3] to-[#D4D4D8] p-8 text-center shadow-[0_30px_80px_-40px_rgba(255,255,255,0.6)] sm:p-10"<?= reveal() ?>>
           <h2 class="text-3xl font-bold tracking-tight text-brix-ink">Ready to connect your tools?</h2>
           <div class="mt-6 flex flex-wrap justify-center gap-3">
             <?= btn('Get Access', ['open_access' => true]) ?>

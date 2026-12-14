@@ -9,9 +9,9 @@ $cards = [
     ['media' => '/assets/img/motion/v3.gif?v=20261128', 'label' => 'Integrations', 'title' => 'Connect in minutes',
      'text' => 'Install the Shopify app and the try-on is live on your product pages in about five minutes. Then send every confirmed lead to your WhatsApp, email and automation tools such as Klaviyo, Interakt or Zapier.'],
 ];
-$cls = 'block h-auto w-full bg-[#F3F0F7] object-contain';
+$cls = 'block h-auto w-full bg-white/[.05] object-contain';
 ?>
-<section id="problem" class="section-space bg-gradient-to-b from-[#C93B83]/10 via-[#C93B83]/[.05] to-white">
+<section id="problem" class="section-space bg-gradient-to-b from-[#FFFFFF]/10 via-[#FFFFFF]/[.05] to-black">
   <?php container_open(); ?>
     <?= section_heading([
         'eyebrow' => 'How it works',
@@ -29,7 +29,7 @@ $cls = 'block h-auto w-full bg-[#F3F0F7] object-contain';
             <img src="<?= e($c['media']) ?>" alt="<?= e($c['title']) ?>" loading="lazy" class="<?= $cls ?>" />
           <?php endif; ?>
           <div class="flex flex-1 flex-col p-7">
-            <span class="w-fit rounded-full bg-[#C93B83]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#C93B83]"><?= e($c['label']) ?></span>
+            <span class="w-fit rounded-full bg-[#FFFFFF]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-[#FFFFFF]"><?= e($c['label']) ?></span>
             <h3 class="mt-4 text-lg font-semibold text-brix-ink"><?= e($c['title']) ?></h3>
             <p class="mt-3 text-[13px] leading-7 text-brix-muted"><?= e($c['text']) ?></p>
           </div>

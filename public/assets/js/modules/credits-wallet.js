@@ -15,9 +15,9 @@
     count.textContent = n.toLocaleString('en-IN');
     presets.forEach(function (b) {
       var on = parseInt(b.dataset.cbPreset, 10) === n;
-      b.classList.toggle('border-[#C93B83]', on);
-      b.classList.toggle('text-[#C93B83]', on);
-      b.classList.toggle('bg-[#C93B83]/5', on);
+      b.classList.toggle('border-[#FFFFFF]', on);
+      b.classList.toggle('text-[#FFFFFF]', on);
+      b.classList.toggle('bg-[#FFFFFF]/5', on);
     });
   }
   input.addEventListener('input', update);

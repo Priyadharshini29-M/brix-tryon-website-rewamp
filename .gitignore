@@ -6,3 +6,5 @@ node_modules
 storage/*
 !storage/.gitkeep
 app/config.local.php
+build-ssr/
+*.tsbuildinfo

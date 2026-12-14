@@ -1,0 +1,82 @@
+/* ---------------- Home: volumetric 3D twin (sections/TwinSection.tsx) ---------------- */
+
+.tw { position: relative; height: 300svh; background: #060607; color: #f2f2f2; --measure: 0; }
+.tw__stage { position: sticky; top: 0; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate;
+  background:
+    radial-gradient(34% 48% at 52% 46%, rgba(255,255,255,.08), transparent 70%),
+    radial-gradient(26% 6% at 52% 92%, rgba(255,255,255,.07), transparent 70%); }
+
+/* giant outlined words behind the figure */
+.tw__word { position: absolute; z-index: -1; margin: 0; font-family: var(--sans); font-weight: 800; letter-spacing: -.05em; line-height: .85;
+  color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.16); pointer-events: none; user-select: none; }
+.tw__word--a { left: 33%; top: 14svh; font-size: clamp(8rem, 17vw, 17rem); }
+.tw__word--b { left: 52%; top: 58svh; font-size: clamp(6rem, 12vw, 12rem); }
+
+.tw__fig { position: absolute; left: 52%; bottom: 7svh; height: min(78svh, 760px); aspect-ratio: 424 / 632; translate: -50% 0; }
+.tw__poster { width: 100%; height: 100%; object-fit: contain; opacity: .5; transition: opacity .6s var(--ease); }
+.tw--static .tw__poster { opacity: 1; object-fit: cover; border-radius: 18px; }
+.tw--live .tw__poster { opacity: 0; }
+.tw__canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s var(--ease); cursor: grab; touch-action: pan-y; }
+.tw__canvas:active { cursor: grabbing; }
+.tw--live .tw__canvas { opacity: 1; }
+.tw--static .tw__canvas, .tw--poster .tw__canvas { pointer-events: none; }
+
+/* ring labels follow the 3D rings */
+.tw__labels { position: absolute; inset: 0; pointer-events: none; opacity: var(--measure); }
+.tw__label { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 8px; white-space: nowrap; font-family: var(--mono, ui-monospace, monospace); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: #cfcfd3; will-change: transform; margin-top: -.6em; }
+.tw__label i { width: 34px; height: 1px; background: rgba(255,255,255,.6); }
+.tw__label b { color: #fff; font-weight: 600; }
+
+/* left: title, steps, CTA */
+.tw__head { position: absolute; left: clamp(24px, 5vw, 72px); top: 50%; translate: 0 -50%; width: min(25rem, 30vw); display: grid; gap: 22px; justify-items: start; }
+.tw__kicker { margin: 0; }
+.tw__kicker .pill { border-color: rgba(255,255,255,.35); color: #e6e6e6; }
+.tw__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 3.4vw, 3.4rem); line-height: 1.02; color: #9b9ba1; }
+.tw__title em { display: block; font-style: italic; color: #fff; text-shadow: 0 0 26px rgba(255,255,255,.3); }
+.tw__steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; width: 100%; }
+.tw__steps li { display: grid; grid-template-columns: 2.2rem 1fr; gap: 6px; padding: 12px 0; border-top: 1px solid rgba(255,255,255,.1); color: #6f6f75; transition: color .4s var(--ease); }
+.tw__steps li b { display: block; font-weight: 600; font-size: 1rem; }
+.tw__steps li em { display: block; font-style: normal; font-size: .9rem; max-height: 0; overflow: hidden; opacity: 0; transition: max-height .5s var(--ease), opacity .5s var(--ease), margin .5s var(--ease); }
+.tw__steps li.is-on { color: #fff; }
+.tw__steps li.is-on em { max-height: 3em; opacity: 1; margin-top: 4px; color: #b9b9be; }
+.tw__n { font-family: var(--mono, ui-monospace, monospace); font-size: .75rem; padding-top: 3px; }
+
+/* right: outfit chips */
+.tw__side { position: absolute; right: clamp(24px, 5vw, 72px); top: 50%; translate: 0 -50%; display: grid; gap: 14px; justify-items: end; text-align: right; }
+.tw__side-k { margin: 0; font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #8d8d93; }
+.tw__chips { display: grid; gap: 10px; }
+.tw__chip { display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #cfcfd3; font: inherit; font-size: .9rem; cursor: pointer; transition: border-color .3s var(--ease), background .3s var(--ease), color .3s var(--ease); }
+.tw__chip img { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center 12%; background: #1b1b1e; }
+.tw__chip:hover:not(:disabled) { border-color: rgba(255,255,255,.45); color: #fff; }
+.tw__chip.is-on { background: #fff; color: #000; border-color: #fff; }
+.tw__chip:disabled { cursor: default; opacity: .6; }
+.tw__hint { margin: 6px 0 0; font-size: .8rem; color: #8d8d93; }
+.tw__hint span { font-size: 1rem; margin-right: 4px; }
+.tw__note { margin: 0; font-size: .72rem; color: #6f6f75; }
+.tw--static .tw__hint, .tw--static .tw__chips, .tw--static .tw__side-k, .tw--static .tw__labels { display: none; }
+
+@media (max-width: 1100px) {
+  .tw__head { width: min(22rem, 34vw); }
+  .tw__fig { left: 56%; height: min(70svh, 680px); }
+  .tw__side { top: auto; bottom: 6svh; translate: none; }
+  .tw__chips { grid-auto-flow: row; }
+}
+
+@media (max-width: 819px) {
+  .tw { height: auto; }
+  .tw__stage { position: relative; height: auto; min-height: 0; padding: 88px 20px 36px; display: grid; gap: 14px; }
+  .tw__head, .tw__side { position: relative; inset: auto; translate: none; width: auto; justify-items: start; text-align: left; }
+  .tw__head { order: 1; gap: 12px; }
+  .tw__title { font-size: 2rem; }
+  .tw__steps { grid-template-columns: repeat(4, auto); gap: 0 14px; }
+  .tw__steps li { grid-template-columns: auto; border-top: 0; padding: 4px 0; }
+  .tw__steps li .tw__n { display: none; }
+  .tw__steps li em { display: none !important; }
+  .tw__head .pt-btn { display: none; }
+  .tw__fig { order: 2; position: relative; left: auto; bottom: auto; translate: none; height: 64svh; max-height: 580px; margin-inline: auto; }
+  .tw__side { order: 3; justify-items: start; }
+  .tw__chips { grid-auto-flow: column; gap: 8px; overflow-x: auto; }
+  .tw__chip { padding-right: 12px; font-size: .82rem; }
+  .tw__word--a { left: 4%; top: 40%; font-size: 8rem; }
+  .tw__word--b { left: auto; right: 2%; top: 62%; font-size: 5.5rem; }
+}

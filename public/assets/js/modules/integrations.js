@@ -71,10 +71,10 @@
       tabBtns.forEach(function (b) {
         var on = b === btn;
         b.setAttribute('aria-selected', String(on));
-        cls(b, 'text-[#18181B] font-semibold', on); cls(b, 'text-[#71717A] hover:text-[#18181B]', !on);
+        cls(b, 'text-[#F5F5F5] font-semibold', on); cls(b, 'text-[#8A8A8A] hover:text-[#F5F5F5]', !on);
         $('[data-underline]', b).classList.toggle('hidden', !on);
-        cls($('[data-count]', b), 'bg-[#18181B] text-white', on);
-        cls($('[data-count]', b), 'bg-[#ECEDF3] text-[#52525B]', !on);
+        cls($('[data-count]', b), 'bg-white/10 text-white', on);
+        cls($('[data-count]', b), 'bg-white/[.05] text-[#A3A3A3]', !on);
       });
       apply();
     });

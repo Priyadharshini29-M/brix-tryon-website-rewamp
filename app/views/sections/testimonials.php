@@ -10,7 +10,7 @@ $reviews = [
 $n = count($reviews);
 $loop = array_merge($reviews, $reviews, $reviews, $reviews);
 ?>
-<section id="customers" class="section-space overflow-hidden bg-gradient-to-b from-[#C93B83]/10 via-[#C93B83]/[.06] to-[#C93B83]/10">
+<section id="customers" class="section-space overflow-hidden bg-gradient-to-b from-[#FFFFFF]/10 via-[#FFFFFF]/[.06] to-[#FFFFFF]/10">
   <?php container_open(); ?>
     <?= section_heading(['eyebrow' => 'What Merchants Say', 'title' => 'Loved by fashion brands']) ?>
   <?php container_close(); ?>
@@ -19,7 +19,7 @@ $loop = array_merge($reviews, $reviews, $reviews, $reviews);
     <div class="flex w-max animate-marquee gap-5 pr-5 hover:[animation-play-state:paused]">
       <?php foreach ($loop as $i => [$company, $logo, $white, $quote]): ?>
         <div class="animate-wave w-80 shrink-0" style="animation-delay:-<?= ($i % $n) * 0.7 ?>s">
-          <article class="flex h-full flex-col rounded-[20px] border border-brix-ink/10 bg-white p-6 shadow-[0_18px_30px_-12px_rgba(63,148,236,0.45)]">
+          <article class="flex h-full flex-col rounded-[20px] border border-brix-ink/10 glass p-6 shadow-[0_18px_30px_-12px_rgba(255,255,255,0.45)]">
             <div class="flex gap-1" aria-label="5 out of 5 stars">
               <?php for ($s = 0; $s < 5; $s++): ?><?= icon('Star', 16, 'fill-brix-yellow text-brix-yellow') ?><?php endfor; ?>
             </div>
