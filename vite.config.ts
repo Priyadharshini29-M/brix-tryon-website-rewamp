@@ -4,7 +4,8 @@ import fs from 'node:fs'
 import path from 'node:path'
 
 const githubPages = process.env.GITHUB_PAGES === 'true'
-const pagesBase = '/brix-tryon-website-rewamp/'
+const pagesBase = '/brix-tryon-website-rewamp/public/dist/'
+const pagesAssetBase = '/brix-tryon-website-rewamp/public/assets/'
 
 function githubPagesAssetPaths(): Plugin {
   return {
@@ -12,10 +13,10 @@ function githubPagesAssetPaths(): Plugin {
     apply: 'build',
     transform(code) {
       if (!githubPages) return null
-      return code.replace(/(['"`])\/assets\//g, `$1${pagesBase}assets/`)
+      return code.replace(/(['"`])\/assets\//g, `$1${pagesAssetBase}`)
     },
     transformIndexHtml(html) {
-      return githubPages ? html.replace(/([="'])\/assets\//g, `$1${pagesBase}assets/`) : html
+      return githubPages ? html.replace(/([="'])\/assets\//g, `$1${pagesAssetBase}`) : html
     },
   }
 }
@@ -62,7 +63,7 @@ export default defineConfig(({ command }) => ({
   publicDir: false,
   base: githubPages ? pagesBase : command === 'build' ? '/dist/' : '/',
   build: {
-    outDir: githubPages ? 'pages-build' : 'public/dist',
+    outDir: 'public/dist',
     emptyOutDir: true,
     // No manualChunks: forcing three/r3f into named chunks made the entry preload them on every page.
     // Left to Rollup, they stay inside the lazy Experience chunk that only Home requests.
