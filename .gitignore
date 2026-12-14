@@ -7,4 +7,5 @@ storage/*
 !storage/.gitkeep
 app/config.local.php
 build-ssr/
+pages-build/
 *.tsbuildinfo

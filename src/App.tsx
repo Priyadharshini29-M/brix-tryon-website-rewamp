@@ -64,7 +64,7 @@ export default function App({ url }: { url?: string }) {
     url !== undefined ? (
       <StaticRouter location={url}><AccessProvider><Shell /></AccessProvider></StaticRouter>
     ) : (
-      <BrowserRouter><AccessProvider><Shell /></AccessProvider></BrowserRouter>
+      <BrowserRouter basename={import.meta.env.BASE_URL === '/dist/' ? '/' : import.meta.env.BASE_URL}><AccessProvider><Shell /></AccessProvider></BrowserRouter>
     )
   )
 }

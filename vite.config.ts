@@ -3,6 +3,23 @@ import react from '@vitejs/plugin-react'
 import fs from 'node:fs'
 import path from 'node:path'
 
+const githubPages = process.env.GITHUB_PAGES === 'true'
+const pagesBase = '/brix-tryon-website-rewamp/'
+
+function githubPagesAssetPaths(): Plugin {
+  return {
+    name: 'brix-github-pages-assets',
+    apply: 'build',
+    transform(code) {
+      if (!githubPages) return null
+      return code.replace(/(['"`])\/assets\//g, `$1${pagesBase}assets/`)
+    },
+    transformIndexHtml(html) {
+      return githubPages ? html.replace(/([="'])\/assets\//g, `$1${pagesBase}assets/`) : html
+    },
+  }
+}
+
 const mime: Record<string, string> = {
   '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp',
   '.gif': 'image/gif', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.json': 'application/json',
@@ -41,11 +58,11 @@ function devBackend(): Plugin {
 }
 
 export default defineConfig(({ command }) => ({
-  plugins: [react(), devBackend()],
+  plugins: [react(), devBackend(), githubPagesAssetPaths()],
   publicDir: false,
-  base: command === 'build' ? '/dist/' : '/',
+  base: githubPages ? pagesBase : command === 'build' ? '/dist/' : '/',
   build: {
-    outDir: 'public/dist',
+    outDir: githubPages ? 'pages-build' : 'public/dist',
     emptyOutDir: true,
     // No manualChunks: forcing three/r3f into named chunks made the entry preload them on every page.
     // Left to Rollup, they stay inside the lazy Experience chunk that only Home requests.

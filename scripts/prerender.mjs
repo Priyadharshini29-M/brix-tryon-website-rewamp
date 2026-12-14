@@ -1,12 +1,13 @@
 // Writes public/dist/pages/<route>.html: the built index.html with each page's HTML already inside #root.
 // public/index.php serves these, so text and images paint before any JavaScript runs; React then hydrates them.
 // Run after `vite build` and `vite build --ssr` (see the "build" script in package.json).
-import { readFile, writeFile, mkdir, rm } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, rm, cp } from 'node:fs/promises'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 import path from 'node:path'
 
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)))
-const dist = path.join(root, 'public', 'dist')
+const githubPages = process.env.GITHUB_PAGES === 'true'
+const dist = githubPages ? path.join(root, 'pages-build') : path.join(root, 'public', 'dist')
 const ssrDir = path.join(root, 'build-ssr')
 
 // keep in step with the routes in src/App.tsx and the table in public/index.php
