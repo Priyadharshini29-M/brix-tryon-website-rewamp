@@ -48,7 +48,7 @@ function IntegrationsHero({ onDemo }: { onDemo: () => void }) {
                 <div className="int-device__filters"><span>New in</span><span>Clothing</span><span>Essentials</span></div>
                 <div className="int-device__products">
                   {products.slice(0, 4).map((product) => <div className="int-product" key={product.slug}>
-                    <div className="int-product__image"><img src={product.garment} alt="" /></div>
+                    <div className="int-product__image"><img loading="lazy" src={product.garment} alt="" /></div>
                     <b>{product.title}</b><span>See your fit&nbsp; ↗</span>
                   </div>)}
                 </div>
@@ -59,7 +59,7 @@ function IntegrationsHero({ onDemo }: { onDemo: () => void }) {
           </div>
           <div className="int-floats" aria-hidden="true">
             {products.map((product, i) => <div className={`int-float-card int-float-card--${i + 1}`} key={product.slug}>
-              <img src={product.garment} alt="" />
+              <img loading="lazy" src={product.garment} alt="" />
               <span><b>{product.category}</b><small>{product.title}</small></span>
               <i>↗</i>
             </div>)}
@@ -161,11 +161,11 @@ function Directory() {
     <Band id="tools" tone="night" pre={D.pre} em={D.em} className="int-dir"
       intro={<>{LI.directoryText} {D.intro}</>}>
       <div className={`int-dir__stage${view === 'leads' ? ' is-leads' : ''}`}>
-        <div className="int-dir__lead-card" aria-hidden="true"><span className="mono">LEADS / LIVE</span><img src={looks[0].tryon} alt="" /><strong>128</strong><small>TRY-ONS TODAY</small><p><b>9</b> confirmed <i /> <b>5</b> converted</p></div>
+        <div className="int-dir__lead-card" aria-hidden="true"><span className="mono">LEADS / LIVE</span><img loading="lazy" src={looks[0].tryon} alt="" /><strong>128</strong><small>TRY-ONS TODAY</small><p><b>9</b> confirmed <i /> <b>5</b> converted</p></div>
         <div className="int-dir__journey-node int-dir__journey-node--saved" aria-hidden="true"><i /><span className="mono">LOOK SAVED</span><b>01</b></div>
         <div className="int-dir__journey-node int-dir__journey-node--synced" aria-hidden="true"><i /><span className="mono">LEAD SYNCED</span><b>03</b></div>
-        <div className="int-dir__look-card int-dir__look-card--left" aria-hidden="true"><img src={looks[0].tryon} alt="" /><span><small className="mono">SAVED TRY-ON</small><b>{looks[0].title}</b></span></div>
-        <div className="int-dir__look-card int-dir__look-card--right" aria-hidden="true"><img src={looks[1].tryon} alt="" /><span><small className="mono">SHOPPER LOOK</small><b>{looks[1].title}</b></span></div>
+        <div className="int-dir__look-card int-dir__look-card--left" aria-hidden="true"><img loading="lazy" src={looks[0].tryon} alt="" /><span><small className="mono">SAVED TRY-ON</small><b>{looks[0].title}</b></span></div>
+        <div className="int-dir__look-card int-dir__look-card--right" aria-hidden="true"><img loading="lazy" src={looks[1].tryon} alt="" /><span><small className="mono">SHOPPER LOOK</small><b>{looks[1].title}</b></span></div>
         <div className={`int-frame int-dir__console${view === 'leads' ? ' is-leads' : ''}`}>
         <div className="int-frame__body">
           <Tabs idBase="intview" label={D.viewLabel} value={view} onChange={setView} className="tabs--pill" items={[{ id: 'integrations', label: D.views.integrations }, { id: 'leads', label: D.views.leads, badge: '50' }]} />

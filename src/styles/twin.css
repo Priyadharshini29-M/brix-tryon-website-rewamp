@@ -28,7 +28,7 @@
 .tw__label b { color: #fff; font-weight: 600; }
 
 /* left: title, steps, CTA */
-.tw__head { position: absolute; left: clamp(24px, 5vw, 72px); top: 50%; translate: 0 -50%; width: min(25rem, 30vw); display: grid; gap: 22px; justify-items: start; }
+.tw__head { position: absolute; left: var(--gutter); top: 50%; translate: 0 -50%; width: min(25rem, 30vw); display: grid; gap: 22px; justify-items: start; }
 .tw__kicker { margin: 0; }
 .tw__kicker .pill { border-color: rgba(255,255,255,.35); color: #e6e6e6; }
 .tw__title { margin: 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 3.4vw, 3.4rem); line-height: 1.02; color: #9b9ba1; }
@@ -42,7 +42,7 @@
 .tw__n { font-family: var(--mono, ui-monospace, monospace); font-size: .75rem; padding-top: 3px; }
 
 /* right: outfit chips */
-.tw__side { position: absolute; right: clamp(24px, 5vw, 72px); top: 50%; translate: 0 -50%; display: grid; gap: 14px; justify-items: end; text-align: right; }
+.tw__side { position: absolute; right: var(--gutter); top: 50%; translate: 0 -50%; display: grid; gap: 14px; justify-items: end; text-align: right; }
 .tw__side-k { margin: 0; font-size: .7rem; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: #8d8d93; }
 .tw__chips { display: grid; gap: 10px; }
 .tw__chip { display: flex; align-items: center; gap: 12px; padding: 6px 16px 6px 6px; border-radius: 999px; border: 1px solid rgba(255,255,255,.14); background: rgba(255,255,255,.04); color: #cfcfd3; font: inherit; font-size: .9rem; cursor: pointer; transition: border-color .3s var(--ease), background .3s var(--ease), color .3s var(--ease); }

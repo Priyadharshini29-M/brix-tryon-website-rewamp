@@ -1,0 +1,54 @@
+/* ---------------- Home: AI Studio, a white phone with products floating around it (sections/AiStudio.tsx, three/studioScene.ts) ---------------- */
+.st { position: relative; height: 100svh; min-height: 620px; overflow: hidden; isolation: isolate; }
+.st.light { background: #e4e6e9; }
+
+/* the heading stands on both sides of the phone */
+.st .st__title { position: absolute; z-index: 2; pointer-events: none; top: max(104px, 12svh); left: var(--gutter); right: var(--gutter); display: grid; grid-template-columns: 1fr 1fr; column-gap: max(22vw, 43svh); margin: 0; font-size: min(4.5vw, 10svh); line-height: 1.05; white-space: nowrap; }
+.st.light .st__title { color: #55565c; }
+.st.light .st__title em { color: #0b0b0c; }
+.st__title span { text-align: right; }
+.st__title em { text-align: left; }
+
+.st__scene { position: absolute; z-index: 1; inset: 0; }
+.st__scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; }
+.st--live .st__scene canvas { opacity: 1; }
+/* the products are drawn in the canvas; these are the real buttons over them, with their names */
+.st--wait .st__cards { visibility: hidden; }
+.st__cards button { position: absolute; left: 0; top: 0; border-radius: 22px; cursor: pointer; }
+/* keyboard focus is shown on the name, not as a box around the product */
+.st .st__cards button:focus-visible { outline: none; }
+.st__cards button:focus-visible span { outline: 3px solid #0b0b0c; outline-offset: 3px; }
+.st__cards span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, -6px); padding: 7px 15px; border-radius: 999px; background: rgba(255,255,255,.78); border: 1px solid rgba(255,255,255,.95); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 8px 20px -10px rgba(0,0,0,.4); color: #0b0b0c; font-size: .86rem; font-weight: 600; white-space: nowrap; opacity: var(--o, 1); transition: background .3s, color .3s; }
+.st__cards button:hover span, .st__cards [aria-pressed='true'] span { background: #0b0b0c; border-color: #0b0b0c; color: #fff; }
+/* no WebGL: a photo and plain buttons */
+.st__photo { position: absolute; left: 50%; top: 90px; height: calc(100% - 250px); width: auto; transform: translateX(-50%); }
+.st--photo .st__cards { position: absolute; left: var(--gutter); top: 45%; display: grid; gap: 10px; }
+.st--photo .st__cards button { position: static; padding: 12px 20px; border: 1px solid rgba(0,0,0,.2); border-radius: 999px; background: #fff; }
+.st--photo .st__cards button[aria-pressed='true'] { background: #0b0b0c; color: #fff; }
+.st--photo .st__cards span { position: static; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; }
+
+/* ---- what is happening, in a floating bar ---- */
+.st__dock { position: absolute; z-index: 2; left: 50%; bottom: 24px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 2 * var(--gutter)); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 18px; padding: 9px 10px; border-radius: 999px; background: rgba(255,255,255,.82); border: 1px solid rgba(255,255,255,.9); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 18px 40px -20px rgba(0,0,0,.4); color: #0b0b0c; }
+.st__dock p { display: grid; min-width: 330px; font-size: .92rem; line-height: 1.35; animation: st-in .7s var(--ease) both; }
+.st__dock p b { font-weight: 600; }
+.st__dock p span { color: #55565c; }
+@keyframes st-in { from { opacity: 0; transform: translateY(8px); } }
+.st__play { width: 48px; height: 48px; border-radius: 50%; color: #0b0b0c; }
+.st__play svg { display: block; width: 48px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.st__play circle { stroke: #d6d6da; stroke-width: 2; }
+.st__play .st__time { stroke: #0b0b0c; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; }
+.st.is-playing .st__time { animation: st-time var(--secs) linear both; }
+@keyframes st-time { to { stroke-dashoffset: 0; } }
+.st__note { position: absolute; z-index: 2; right: var(--gutter); top: 92px; color: #55565c; font-size: .75rem; }
+
+@media (max-width: 899px) {
+  .st { min-height: 660px; }
+  .st .st__title { top: 92px; display: block; text-align: center; font-size: min(2.6rem, 7.4vw); }
+  .st__note { top: auto; bottom: 8px; right: 0; left: 0; text-align: center; font-size: .68rem; }
+  .st__cards span { padding: 4px 10px; font-size: .7rem; }
+  .st__photo { top: 138px; height: calc(100% - 352px); }
+  .st__dock { bottom: 30px; width: calc(100% - 2 * var(--gutter)); grid-template-columns: auto 1fr; gap: 10px 12px; padding: 12px; border-radius: 26px; }
+  .st__dock p { min-width: 0; min-height: 3.9em; align-content: center; font-size: .88rem; }
+  .st__dock .pt-btn { grid-column: 1 / -1; justify-content: center; padding-block: 10px; font-size: .88rem; }
+}
+@media (prefers-reduced-motion: reduce) { .st, .st * { transition: none !important; animation: none !important; } }

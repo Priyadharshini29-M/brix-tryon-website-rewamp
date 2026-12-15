@@ -144,7 +144,7 @@ export default function TwinSection() {
         <p className="tw__word tw__word--b" aria-hidden="true">{T.words[1]}</p>
 
         <div className="tw__fig" ref={frame} aria-hidden="true">
-          <img className="tw__poster" src="/assets/img/solutions/digital-twin.webp" alt="" loading="lazy" width={1000} height={1250} />
+          <img className="tw__poster" src="/assets/img/solutions/digital-twin.png" alt="" loading="lazy" width={1000} height={1250} />
         </div>
         <canvas className="tw__canvas" ref={canvas} aria-label={T.canvasLabel} role="img" />
         <div className="tw__labels" aria-hidden="true">

@@ -1,19 +1,17 @@
 /**
  * Home page sections, in the same order and layout rhythm as pointai.com (owner decision, 2026-12-11):
- * particle try-on hero (2026-12-11, styled after onegrain.world) → product cards → press-style strip → full-bleed mix & match →
- * volumetric 3D twin (TwinSection.tsx) → size finder (FitFinder.tsx) → hub diagram → trust band → "start your journey".
+ * particle try-on hero (2026-12-11, styled after onegrain.world) → product cards → press-style strip →
+ * volumetric 3D twin (TwinSection.tsx) → size finder (FitFinder.tsx) → hub diagram → "start your journey".
  * Copy and imagery are Brix's own; only the layout and flow follow the reference.
  */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { prefersReducedMotion } from '../lib/scene'
 import { StatusPill } from '../components/Ui'
 import { useReveals } from '../lib/useReveals'
 import { useAccess } from '../lib/useAccess'
 import { featureById, featureGrid, lookBySlug, platforms, proof, trust, SHOPIFY_URL } from '../data/content'
-import { sections as H, trustRing as TR, fitLines, photos as PH, voicesKicker } from '../data/home'
+import { sections as H, fitLines, voicesKicker } from '../data/home'
 import { labels } from '../data/common'
-import PhotoJourney from './PhotoJourney'
 
 /* ---------------- shared bits ---------------- */
 
@@ -41,8 +39,8 @@ export function Pill({ to, href, onClick, children, light }: { to?: string; href
 
 const CARDS: { id: string; img: string }[] = [
   { id: 'virtual-try-on', img: lookBySlug('skirt').tryon },
-  { id: 'size-recommendation', img: '/assets/img/solutions/digital-twin.webp' },
-  { id: 'ai-catalogue', img: '/assets/img/solutions/ai-catalogue-casual.webp' },
+  { id: 'size-recommendation', img: '/assets/img/solutions/digital-twin.png' },
+  { id: 'ai-catalogue', img: '/assets/img/solutions/ai-catalogue-casual.png' },
 ]
 
 export function FashionCards() {
@@ -92,47 +90,6 @@ export function Voices() {
             </figure>
           ))}
         </div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- 5. Full-bleed mix & match ---------------- */
-
-const MIX = ['partywear', 'jumpsuit', 'bridal-gown', 'kurta-set'].map(lookBySlug)
-
-export function MixBand() {
-  const root = useRef<HTMLElement>(null)
-  const [on, setOn] = useState(0)
-  useReveals(root)
-  useEffect(() => {
-    if (prefersReducedMotion()) return
-    const t = setInterval(() => setOn((i) => (i + 1) % MIX.length), 2600)
-    return () => clearInterval(t)
-  }, [])
-  const f = featureById('mix-and-match')!
-  const rack = (items: typeof MIX, offset: number) => (
-    <ul className="pt-mix__rack" aria-hidden="true">
-      {items.map((l, i) => (
-        <li key={l.slug} className={on === i + offset ? 'is-on' : ''}><img src={l.garmentCut} alt="" loading="lazy" /></li>
-      ))}
-    </ul>
-  )
-  return (
-    <section className="pt-mix dark-solid" ref={root}>
-      <div className="wrap"><Title pre={H.mix.pre} em={H.mix.em} /></div>
-      <div className="pt-mix__stage">
-        {rack(MIX.slice(0, 2), 0)}
-        <div className="pt-mix__shopper" aria-hidden="true">
-          {MIX.map((l, i) => <img key={l.slug} src={l.tryonHd} alt="" loading="lazy" className={on === i ? 'is-on' : ''} />)}
-          <span className="pt-mix__floor" />
-        </div>
-        {rack(MIX.slice(2), 2)}
-      </div>
-      <div className="wrap pt-band__copy">
-        <h3 className="reveal">{H.mix.line}</h3>
-        <p className="reveal">{f.oneLiner}</p>
-        <div className="reveal"><Pill to="/solutions#mix-and-match" light>{labels.explore}</Pill></div>
       </div>
     </section>
   )
@@ -207,93 +164,6 @@ export function MerchantMap() {
           <div className="pt-map__col">{featureGrid.slice(3).map(card)}</div>
         </div>
         <div className="pt-center reveal"><Pill to="/solutions#merchant-controls">{H.merchants.more}</Pill></div>
-      </div>
-    </section>
-  )
-}
-
-/* ---------------- 9. Trust band (in place of awards) ---------------- */
-
-/** 3D ring of the shopper's photo and her try-on results; it steps one card at a time and a label tracks the photo's journey. */
-const RING_LOOKS = ['kurta-set', 'partywear', 'bridal-gown', 'skirt', 'jumpsuit'].map(lookBySlug)
-const RING = [
-  { src: '/assets/img/examples/women-shopper.webp', label: TR.shopperPhoto, step: TR.uploaded },
-  ...RING_LOOKS.map((l) => ({ src: l.tryon, label: l.title, step: TR.ready })),
-]
-
-function TrustRing() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [i, setI] = useState(0)
-  useEffect(() => {
-    const el = ref.current
-    if (!el || prefersReducedMotion()) return
-    let on = false, hover = false
-    const io = new IntersectionObserver(([e]) => { on = e.isIntersecting })
-    io.observe(el)
-    const enter = () => { hover = true }, leave = () => { hover = false }
-    el.addEventListener('pointerenter', enter); el.addEventListener('pointerleave', leave)
-    const t = window.setInterval(() => { if (on && !hover) setI((n) => n + 1) }, 2600)
-    return () => { io.disconnect(); window.clearInterval(t); el.removeEventListener('pointerenter', enter); el.removeEventListener('pointerleave', leave) }
-  }, [])
-  const n = RING.length
-  const cur = ((i % n) + n) % n
-  // after the last look comes round, the shopper's own photo is gone: show it as deleted
-  const deleted = cur === 0 && i > 0
-  return (
-    <div className="tr" ref={ref} aria-hidden="true">
-      <div className="tr__scene">
-        <div className="tr__ring" style={{ ['--a' as string]: `${-i * (360 / n)}deg` }}>
-          {RING.map((c, k) => (
-            <figure key={c.label} className={`tr__card ${k === cur ? 'is-front' : ''} ${k === 0 && deleted ? 'is-gone' : ''}`} style={{ ['--k' as string]: k, ['--n' as string]: n }}>
-              <img src={c.src} alt="" loading="lazy" width={424} height={632} />
-              <figcaption>{k === 0 ? (deleted ? TR.deletedCard : TR.shopperPhoto) : c.label}</figcaption>
-            </figure>
-          ))}
-        </div>
-        <span className="tr__floor" />
-      </div>
-      <p className="tr__step mono" key={cur + (deleted ? 'd' : '')}><i />{deleted ? TR.deletedStep : RING[cur].step}</p>
-    </div>
-  )
-}
-
-export function TrustBand() {
-  const root = useRef<HTMLElement>(null)
-  const [who, setWho] = useState<'shoppers' | 'merchants'>('shoppers')
-  useReveals(root)
-  const cards = who === 'shoppers' ? PH.shoppers : PH.merchants
-  return (
-    <section id="photos" className="pt-best dark-solid" ref={root}>
-      <div className="pt-best__panel">
-        <div className="pt-best__copy">
-          <p className="lv-kicker mono reveal">{PH.kicker}</p>
-          <Title pre={PH.title.pre} em={PH.title.em} />
-          <p className="reveal">{PH.text}</p>
-          <Link to="/privacy-policy" className="link-arrow reveal">{PH.link}</Link>
-        </div>
-        <TrustRing />
-      </div>
-      <ul className="wrap lv-badges reveal">{PH.badges.map((b) => <li key={b}>{b}</li>)}</ul>
-      <div className="wrap lv-means reveal">
-        <h3 className="h3">{PH.means.title}</h3>
-        <p>{PH.means.text}</p>
-        <div className="pt-toggle" role="radiogroup" aria-label={PH.means.title}>
-          {(['shoppers', 'merchants'] as const).map((w) => (
-            <button key={w} type="button" role="radio" aria-checked={who === w} className={who === w ? 'is-on' : ''} onClick={() => setWho(w)}>{PH.tabs[w]}</button>
-          ))}
-        </div>
-      </div>
-      <div className="wrap pt-best__grid" aria-live="polite">
-        {cards.map(([t, d], i) => (
-          <article key={t} className="pt-best__card">
-            <span className="pt-best__tile mono">0{i + 1}</span>
-            <h3>{t}</h3>
-            <p>{d}</p>
-          </article>
-        ))}
-      </div>
-      <div className="wrap">
-        <PhotoJourney />
       </div>
     </section>
   )

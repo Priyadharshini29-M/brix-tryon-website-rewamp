@@ -16,7 +16,7 @@ export default function Cursor() {
       x(e.clientX); y(e.clientY)
       const t = e.target as HTMLElement
       const link = t.closest?.('a,button,[data-hover]')
-      dot.classList.toggle('is-link', !!link)
+      dot.classList.toggle('is-link', !!link && !link.matches('.st__cards button')) // stays small over the AI Studio products
       dot.classList.toggle('is-grab', document.body.dataset.cursor === 'grab')
       const m = t.closest?.('[data-magnetic]') as HTMLElement | null
       if (m) {

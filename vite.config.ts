@@ -58,8 +58,23 @@ function devBackend(): Plugin {
   }
 }
 
+/**
+ * Large screens: every px in our CSS becomes a multiple of --u (base.css), which is 1px up to a 1600px wide
+ * screen and grows with the screen above it. So 4K shows the same design, filled out. Hairlines stay as they are.
+ */
+const scalePx = {
+  postcssPlugin: 'brix-scale-px',
+  Once(root: { walkDecls: (fn: (d: { prop: string; value: string }) => void) => void }) {
+    root.walkDecls((d) => {
+      if (d.prop === '--u' || !d.value.includes('px') || d.value.includes('url(')) return
+      d.value = d.value.replace(/(?<![\w.#-])(-?\d*\.?\d+)px\b/g, (m, n) => (Math.abs(+n) <= 1.5 ? m : `calc(${n} * var(--u))`))
+    })
+  },
+}
+
 export default defineConfig(({ command }) => ({
   plugins: [react(), devBackend(), githubPagesAssetPaths()],
+  css: { postcss: { plugins: [scalePx] } },
   publicDir: false,
   base: githubPages ? pagesBase : command === 'build' ? '/dist/' : '/',
   build: {

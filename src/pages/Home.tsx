@@ -1,17 +1,18 @@
 import { useEffect } from 'react'
 import ParticleHero from '../sections/ParticleHero'
-import TwinSection from '../sections/TwinSection'
+import AiStudio from '../sections/AiStudio'
+import EveryGarment from '../sections/EveryGarment'
 import PhoneStage from '../sections/PhoneStage'
 import FloatWindow from '../sections/FloatWindow'
-import FitFinder from '../sections/FitFinder'
-import { FashionCards, Voices, MixBand, MerchantMap, TrustBand, Journey } from '../sections/Flow'
-import Footer from '../components/Footer'
-import { WhyBand, HowItWorks, DayOne, ShopperSteps, EveryGarment, Guides, PlanTeaser } from '../sections/LiveBlocks'
+import SizeStory from '../sections/SizeStory'
+import { Voices, MerchantMap } from '../sections/Flow'
+import Footer, { TrustedBrands } from '../components/Footer'
+import { DayOne, ShopperSteps, Guides, PlanTeaser } from '../sections/LiveBlocks'
 
 export default function Home() {
   useEffect(() => { document.title = 'Brix Try-On | AI virtual try-on for Shopify fashion stores' }, [])
 
-  // hash deep links (e.g. /#digital-twin)
+  // hash deep links (e.g. /#guides)
   useEffect(() => {
     if (!location.hash) return
     const t = setTimeout(() => document.querySelector(location.hash)?.scrollIntoView(), 400)
@@ -21,23 +22,18 @@ export default function Home() {
   return (
     <main className="page pt" id="main" tabIndex={-1}>
       <ParticleHero />
-      <WhyBand />
+      <AiStudio />
       <PhoneStage />
-      <FashionCards />
-      <HowItWorks />
-      <DayOne />
-      <Voices />
+      <TrustedBrands />
+      <SizeStory />
       <ShopperSteps />
+      <DayOne />
       <EveryGarment />
-      <MixBand />
-      <TwinSection />
-      <FitFinder />
       <FloatWindow />
       <MerchantMap />
-      <TrustBand />
       <Guides />
       <PlanTeaser />
-      <Journey />
+      <Voices />
       <Footer />
     </main>
   )

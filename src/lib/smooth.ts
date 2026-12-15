@@ -32,6 +32,45 @@ export function scrollToTarget(target: string | number, immediate = false) {
   else document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' })
 }
 
+/** steady speed with a short ramp at both ends, so text passing by gets even reading time */
+const glideEase = (t: number) => {
+  const r = 0.06, v = 1 / (1 - r)
+  if (t < r) return (v * t * t) / (2 * r)
+  if (t > 1 - r) return 1 - (v * (1 - t) * (1 - t)) / (2 * r)
+  return v * (t - r / 2)
+}
+
+/**
+ * Scrolls slowly to `top` on its own. Any visitor input (wheel, touch, click, key) or leaving the tab
+ * hands control back at once. Returns a cancel function. Does nothing without smooth scrolling.
+ */
+export function autoScrollTo(top: number, seconds: number) {
+  const l = lenis
+  if (!l) return () => {}
+  const inputs = ['wheel', 'touchstart', 'pointerdown', 'mousedown', 'keydown'] as const
+  // capture: stop the glide before Lenis handles the same event, so the visitor's own scroll still counts
+  const opts = { capture: true, passive: true }
+  let done = false
+  const release = () => {
+    done = true
+    inputs.forEach((n) => window.removeEventListener(n, cancel, opts))
+    document.removeEventListener('visibilitychange', cancel)
+  }
+  const cancel = () => {
+    if (done) return
+    release()
+    // scrollTo(current position) is a no-op in Lenis; stop + start is what drops a running glide
+    l.stop()
+    l.start()
+  }
+  inputs.forEach((n) => window.addEventListener(n, cancel, opts))
+  document.addEventListener('visibilitychange', cancel)
+  l.resize()
+  l.scrollTo(top, { duration: seconds, easing: glideEase, onComplete: release })
+  return cancel
+}
+
+export const isScrollStopped = () => !!lenis?.isStopped
 export const stopScroll = () => lenis?.stop()
 export const startScroll = () => lenis?.start()
 export const destroySmooth = () => {

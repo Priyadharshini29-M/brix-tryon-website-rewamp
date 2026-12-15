@@ -1,0 +1,68 @@
+/* ---------------- Home: Every garment, two people being dressed (sections/EveryGarment.tsx) ---------------- */
+/* --f: height of the photo frame (the person fills 88% of it, starting 8% from the top); --x: model's distance from the middle;
+   slots: --x1/--x2 sideways from the model, --y down, --s size */
+.eg { --person: min(100svh - 306px, 800px); --f: calc(var(--person) / .88); --head: 190px; --x: calc(var(--f) * .19); --s: .6; --x1: calc(23vw - var(--x)); --x2: calc(41vw - var(--x)); --y1: 5vh; --y2: 5vh; --fly: .95s cubic-bezier(.6, 0, .2, 1);
+  position: relative; height: 100svh; min-height: 640px; overflow: hidden; isolation: isolate; scroll-margin-top: 0; }
+.eg.light { background: var(--pt-light, #efefef); }
+.eg__head { position: absolute; z-index: 3; top: 88px; left: var(--gutter); right: var(--gutter); }
+.eg__head .lv-kicker { margin-bottom: 8px; }
+.eg__scene { position: absolute; inset: 0; }
+
+.eg__side { --dir: -1; }
+.eg__side--1 { --dir: 1; }
+.eg__model, .eg__garment { position: absolute; top: calc(var(--head) - var(--f) * .08); left: calc(50% + var(--x) * var(--dir)); height: var(--f); aspect-ratio: 848 / 1264; margin-left: calc(var(--f) * -.3354); }
+.eg__model { pointer-events: none; }
+.eg__model::before { content: ''; position: absolute; left: 24%; right: 24%; bottom: 2.6%; height: 4%; border-radius: 50%; background: radial-gradient(closest-side, rgba(0,0,0,.28), transparent); }
+.eg__model img, .eg__garment img { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none; }
+/* the try-on photo appears under the landing garment, then the old one goes */
+.eg__model img { opacity: 0; }
+.eg__model .is-on { opacity: 1; z-index: 1; transition: opacity .35s .72s; }
+.eg__model .is-last { transition: opacity .3s .8s; }
+
+.eg__garment { z-index: 2; transform: translate(calc(var(--x2) * var(--dir) * 1.45), var(--y2)) scale(var(--s)); opacity: 0; pointer-events: none; }
+.eg__garment--2, .eg__garment--1 { opacity: 1; pointer-events: auto; transition: transform var(--fly), opacity .6s; }
+.eg__garment--2 { transform: translate(calc(var(--x2) * var(--dir)), var(--y2)) scale(var(--s)); }
+.eg__garment--1 { transform: translate(calc(var(--x1) * var(--dir)), var(--y1)) scale(var(--s)); }
+.eg__garment--0 { z-index: 4; transform: none; transition: transform var(--fly), opacity .4s .84s; }
+.eg__garment img { filter: drop-shadow(0 26px 22px rgba(0,0,0,.2)); transition: transform .5s var(--ease); }
+.eg__garment--0 img { filter: none; }
+@media (hover: hover) { .eg__garment:hover img { transform: translateY(-2.5%) scale(1.03); } }
+
+.eg__name { position: absolute; z-index: 5; top: 24svh; left: var(--gutter); display: grid; pointer-events: none; }
+.eg__side--1 .eg__name { left: auto; right: var(--gutter); text-align: right; }
+.eg__name small, .eg__name em { font-size: .9rem; font-style: normal; color: #5c5c61; }
+.eg__name span { display: block; overflow: hidden; }
+.eg__name b { display: block; padding: .04em .06em .14em 0; font-family: var(--serif); font-weight: 400; font-size: clamp(2.2rem, 3.6vw, 4rem); line-height: 1.05; letter-spacing: -.025em; animation: eg-roll .8s var(--ease) .45s both; }
+.eg__name em { animation: eg-fade .5s .7s both; }
+@keyframes eg-roll { from { transform: translateY(105%); } }
+@keyframes eg-fade { from { opacity: 0; } }
+
+/* first view: the scene is uncovered tile by tile */
+.eg__tiles { position: absolute; z-index: 6; inset: 0; display: grid; grid-template-columns: repeat(12, 1fr); pointer-events: none; }
+.eg__tiles i { margin: 0 -1px -1px 0; background: var(--pt-light, #efefef); }
+.eg__tiles.is-open i { opacity: 0; transition: opacity .12s var(--d); }
+.eg__head, .eg__foot { z-index: 7; }
+
+.eg__foot { position: absolute; left: var(--gutter); right: var(--gutter); bottom: 26px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 24px; }
+.eg__foot p { max-width: 27rem; color: #5c5c61; font-size: .9rem; line-height: 1.5; }
+.eg__foot div { display: grid; justify-items: end; gap: 8px; }
+.eg__foot small { color: #5c5c61; font-size: .78rem; }
+.eg__foot button { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid rgba(0,0,0,.22); border-radius: 50%; transition: background .3s, color .3s; }
+.eg__foot button:hover { background: #0b0b0c; color: #fff; }
+.eg__foot svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* small screens: the next garments wait below their model */
+@media (max-width: 899px) {
+  .eg { --person: clamp(340px, 100svh - 440px, 640px); --head: 262px; --x: min(24vw, 190px); --s: .25; --x1: calc(var(--f) * -.1); --x2: calc(var(--f) * .1); --y1: calc(var(--f) * .585); --y2: var(--y1);
+    height: auto; min-height: 0; padding-bottom: 32px; }
+  .eg__head { position: relative; inset: auto; padding: 72px var(--gutter) 0; }
+  .eg__scene { position: relative; inset: auto; height: calc(var(--person) * 1.29 + var(--head) + 16px); margin-top: 20px; --head: clamp(88px, 15vw, 124px); }
+  .eg__name { top: 0; left: calc(50% - var(--x)); width: 46vw; margin-left: -23vw; text-align: center; }
+  .eg__side--1 .eg__name { left: calc(50% + var(--x)); right: auto; text-align: center; }
+  .eg__name b { font-size: clamp(1.5rem, 6vw, 2.6rem); white-space: nowrap; }
+  .eg__name small, .eg__name em { font-size: .8rem; }
+  .eg__foot { position: relative; inset: auto; margin-inline: var(--gutter); grid-template-columns: 1fr auto; align-items: center; }
+  .eg__foot p { grid-column: 1 / -1; max-width: 36rem; }
+  .eg__foot div { order: 1; justify-items: start; } .eg__foot button { order: 2; }
+}
+@media (prefers-reduced-motion: reduce) { .eg * { transition: none !important; animation: none !important; } }

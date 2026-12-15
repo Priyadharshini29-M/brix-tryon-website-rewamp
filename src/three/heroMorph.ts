@@ -17,8 +17,8 @@ export type Quality = 'high' | 'low'
 export interface HeroMorph {
   /** 0 → 1 over the whole pinned hero. */
   setProgress(p: number): void
-  /** -1…1 on both axes; tilts the cloud a little while it is scattered. */
-  setPointer(x: number, y: number): void
+  /** -1…1 on both axes; the particles spread away from it and flow back. `over`: the pointer is on the hero. */
+  setPointer(x: number, y: number, over?: boolean): void
   resize(): void
   setRunning(on: boolean): void
   dispose(): void
@@ -119,6 +119,9 @@ uniform float uGrow;    // how much bigger points get in the cloud
 uniform float uD;       // camera distance in px
 uniform vec2 uCenter;   // figure centre in px, origin at screen centre, y up
 uniform vec2 uPointer;
+uniform vec2 uMouse;    // pointer in px, same space as uCenter
+uniform vec2 uTrail;    // the same, following later: the hole closes slowly behind the pointer
+uniform float uForce;   // 0..1, how strongly it pushes
 attribute vec3 aA;      // look A: x, y (figure units)
 attribute vec3 aB;      // look B: x, y
 attribute vec3 cA;      // look A colour
@@ -132,6 +135,15 @@ varying float vG;
 
 float ease(float t) { return t < .5 ? 4. * t * t * t : 1. - pow(-2. * t + 2., 3.) / 2.; }
 vec3 rotY(vec3 p, float a) { float c = cos(a), s = sin(a); return vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z); }
+
+// push away from a point on screen: outwards, a little random, and towards the viewer
+vec3 spread(vec3 w, vec2 m, float R) {
+  vec2 d = w.xy * uD / max(uD - w.z, 1.) - m;
+  float l = length(d), f = exp(-l * l / (R * R));
+  float a = aR.x * 6.2832 + aR.y * 9.;
+  vec2 dir = normalize(d / max(l, 1.) + .9 * vec2(cos(a), sin(a)) + .001);
+  return vec3(dir * (.35 + 1.3 * aR.y * aR.y), .9 * (aR.x - .3)) * f * R;
+}
 
 void main() {
   float e1 = ease(clamp((uP1 - aR.z * .6) / .4, 0., 1.));
@@ -150,6 +162,8 @@ void main() {
   p.y += uPointer.y * .025 * s;
 
   vec3 w = vec3(uCenter + p.xy * uFigH, p.z * uFigH);
+  float R = uFigH * .2, push = uForce * (.25 + .75 * s);
+  w += (spread(w, uMouse, R) + .7 * spread(w, uTrail, R * .8)) * push;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(w, 1.);
   float persp = min(uD / max(uD - w.z, 1.), 1.6);
   gl_PointSize = clamp(uSize * mix(1., .8 + aR.y * uGrow, s) * persp, 1., 72.);
@@ -231,6 +245,7 @@ export async function createHeroMorph({ canvas, frame, srcA, srcB, quality, onLo
     uP1: { value: 0 }, uP2: { value: 0 }, uSwirl: { value: 0 }, uTime: { value: 0 },
     uFigH: { value: 1 }, uSize: { value: 2 }, uGrow: { value: quality === 'high' ? 1.5 : 1.3 }, uD: { value: 1000 },
     uCenter: { value: [0, 0] as [number, number] }, uPointer: { value: [0, 0] as [number, number] },
+    uMouse: { value: [0, 0] as [number, number] }, uTrail: { value: [0, 0] as [number, number] }, uForce: { value: 0 },
   }
   const mat = new ShaderMaterial({
     uniforms: u, vertexShader: vert, fragmentShader: frag,
@@ -252,6 +267,8 @@ export async function createHeroMorph({ canvas, frame, srcA, srcB, quality, onLo
   let raf = 0
   let progress = 0
   const ptr = { x: 0, y: 0, tx: 0, ty: 0 }
+  const mouse = { x: 0, y: 0, lx: 0, ly: 0, force: 0, over: false }
+  let boxW = 1, boxH = 1, last = 0
   const t0 = performance.now()
 
   const seg = (p: number, a: number, b: number) => Math.min(1, Math.max(0, (p - a) / (b - a)))
@@ -261,6 +278,8 @@ export async function createHeroMorph({ canvas, frame, srcA, srcB, quality, onLo
     const box = canvas.getBoundingClientRect()
     const f = frame.getBoundingClientRect()
     if (!box.width || !box.height) return
+    boxW = box.width
+    boxH = box.height
     renderer.setSize(box.width, box.height, false)
     camera.aspect = box.width / box.height
     const d = box.height / 2 / Math.tan((camera.fov * Math.PI) / 360)
@@ -282,9 +301,17 @@ export async function createHeroMorph({ canvas, frame, srcA, srcB, quality, onLo
     u.uSwirl.value = easeIO(seg(progress, 0.06, 0.9)) * 2.4
   }
 
-  function loop() {
+  function loop(now = performance.now()) {
     raf = 0
     if (!running) return
+    const dt = Math.min(0.05, Math.max(0, (now - last) / 1000))
+    last = now
+    const near = 1 - Math.exp(-dt * 14), late = 1 - Math.exp(-dt * 3.2)
+    mouse.x += ((ptr.tx * boxW) / 2 - mouse.x) * near
+    mouse.y += ((-ptr.ty * boxH) / 2 - mouse.y) * near
+    mouse.lx += (mouse.x - mouse.lx) * late
+    mouse.ly += (mouse.y - mouse.ly) * late
+    mouse.force += ((mouse.over ? 1 : 0) - mouse.force) * (1 - Math.exp(-dt * 4))
     ptr.x += (ptr.tx - ptr.x) * 0.06
     ptr.y += (ptr.ty - ptr.y) * 0.06
     const scattered = u.uP1.value > 0 && u.uP2.value < 1
@@ -292,6 +319,9 @@ export async function createHeroMorph({ canvas, frame, srcA, srcB, quality, onLo
     if (dirty || scattered || drifting) {
       u.uTime.value = (performance.now() - t0) / 1000
       u.uPointer.value = [ptr.x, ptr.y]
+      u.uMouse.value = [mouse.x, mouse.y]
+      u.uTrail.value = [mouse.lx, mouse.ly]
+      u.uForce.value = mouse.force
       renderer.render(scene, camera)
       dirty = false
     }
@@ -312,7 +342,15 @@ export async function createHeroMorph({ canvas, frame, srcA, srcB, quality, onLo
       apply()
       dirty = true
     },
-    setPointer(x, y) { ptr.tx = x; ptr.ty = y },
+    setPointer(x, y, over = true) {
+      if (over && !mouse.over && mouse.force < 0.05) { // arriving: start under the pointer, not from the middle
+        mouse.x = mouse.lx = (x * boxW) / 2
+        mouse.y = mouse.ly = (-y * boxH) / 2
+      }
+      ptr.tx = x
+      ptr.ty = y
+      mouse.over = over
+    },
     resize,
     setRunning(on) {
       if (on === running) return

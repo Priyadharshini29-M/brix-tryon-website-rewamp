@@ -9,8 +9,8 @@ import { useReveals } from '../lib/useReveals'
 import { prefersReducedMotion } from '../lib/scene'
 import { useAccess } from '../lib/useAccess'
 import { pickPlan, type RoiPlan } from '../lib/roi'
-import { looks, lookBySlug, plans, enterprise, faq, creditsPerTryOn, SHOPIFY_URL, type GarmentMix } from '../data/content'
-import { why, howItWorks, dayOne, shopperSteps, everyGarment, guides, planTeaser } from '../data/home'
+import { lookBySlug, plans, enterprise, faq, creditsPerTryOn, SHOPIFY_URL, type GarmentMix } from '../data/content'
+import { why, howItWorks, dayOne, shopperSteps, guides, planTeaser } from '../data/home'
 import { creditsWallet as CW, creditsHow as CH, creditsEstimate as CE, creditsWhy as CY } from '../data/pricing'
 import { experienceCenter as EC, knowSize as KS } from '../data/solutions'
 import { FaqList } from './Faq'
@@ -255,25 +255,6 @@ export function ShopperSteps() {
           <div className="ss-glow" aria-hidden="true" />
         </div>
       </div>
-    </LiveBand>
-  )
-}
-
-/** "Every garment": every look, in a slow strip. */
-export function EveryGarment() {
-  return (
-    <LiveBand id="every-garment" tone="light" kicker={everyGarment.kicker} title={everyGarment.title} intro={everyGarment.text} className="lv-garments">
-      <div className="lv-strip" aria-label={everyGarment.kicker}>
-        <div className="lv-strip__track">
-          {[...looks, ...looks].map((l, i) => (
-            <figure key={i} aria-hidden={i >= looks.length}>
-              <img src={l.tryon} alt={i < looks.length ? everyGarment.alt(l.title) : ''} width={424} height={632} loading="lazy" />
-              <figcaption><b>{l.title}</b><span className="mono">{everyGarment.size(l.size)}</span></figcaption>
-            </figure>
-          ))}
-        </div>
-      </div>
-      <div className="lv-center reveal"><Link className="link-arrow" to="/solutions#gallery">{everyGarment.more} →</Link><p className="mono lv-note">{everyGarment.note}</p></div>
     </LiveBand>
   )
 }

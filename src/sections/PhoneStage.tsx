@@ -7,6 +7,7 @@
 import { useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { ScrollTrigger } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/scene'
+import { useNarrow } from '../lib/useNarrow'
 import { lookBySlug } from '../data/content'
 import { phone as P } from '../data/home'
 
@@ -22,12 +23,18 @@ export default function PhoneStage() {
   const root = useRef<HTMLElement>(null)
   const scene = useRef<HTMLDivElement>(null)
   const [step, setStep] = useState(-1)
+  const narrow = useNarrow()
 
   useLayoutEffect(() => {
     const el = root.current, sc = scene.current
     if (!el || !sc) return
-    const still = prefersReducedMotion() || innerWidth < 900
-    if (still) { el.classList.add('ph--still'); setStep(3); return }
+    const still = prefersReducedMotion() || narrow
+    if (still) {
+      el.classList.add('ph--still')
+      ;['--l0', '--l1', '--l2', '--l3', '--turn'].forEach((v) => sc.style.removeProperty(v)) // left over from the wide layout
+      setStep(3)
+      return () => el.classList.remove('ph--still')
+    }
     // each layer comes out of the screen in turn, then the phone turns to face the visitor
     const st = ScrollTrigger.create({
       trigger: el, start: 'top top', end: 'bottom bottom',
@@ -41,7 +48,7 @@ export default function PhoneStage() {
     })
     st.update()
     return () => st.kill()
-  }, [])
+  }, [narrow])
 
   const tilt = (e: PointerEvent) => {
     const b = e.currentTarget.getBoundingClientRect()

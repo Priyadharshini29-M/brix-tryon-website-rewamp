@@ -12,7 +12,7 @@ const ITEMS: { id: AccessoryId; name: string; icon: ReactNode }[] = [
   { id: 'necklace', name: 'Emerald pendant', icon: <><path d="M5 4c1 7 4 10 7 10s6-3 7-10" /><path d="m12 14 2.2 3-2.2 3-2.2-3z" /></> },
   { id: 'watch', name: 'Steel watch', icon: <><circle cx="12" cy="12" r="5" /><path d="M9 7 10 3h4l1 4M9 17l1 4h4l1-4M12 10v2l1.4 1" /></> },
 ]
-const PHOTO = '/assets/img/examples/brix-try-on-skirt.webp'
+const PHOTO = '/assets/img/examples/brix-try-on-skirt.png'
 // the card shows this part of the 848×1264 photo
 const CROP = { x: 130, y: 80, w: 624, h: 780 }
 

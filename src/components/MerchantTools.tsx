@@ -120,7 +120,7 @@ export function Customiser() {
         <div className="mc-browser">
           <div className="mc-browser__bar"><span className="mono muted">yourstore.com/products/kurta-set</span><span className="mono mc-pill">Live preview</span></div>
           <div className="mc-browser__body">
-            <div className="mc-prod__img"><img src="/assets/img/examples/kurta-set.webp" alt="Kurta set product photo" loading="lazy" /><span className="mono mc-pill">New</span></div>
+            <div className="mc-prod__img"><img src="/assets/img/examples/kurta-set.png" alt="Kurta set product photo" loading="lazy" /><span className="mono mc-pill">New</span></div>
             <div className="mc-prod">
               <p className="mono muted">Ethnic wear</p>
               <h3>Embroidered Kurta Set</h3>

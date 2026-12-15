@@ -26,13 +26,15 @@
   --fs-small: 0.8125rem;
   --fs-mono: 0.78rem;
 
-  --gutter: clamp(20px, 4vw, 64px);
+  --u: 1px; /* one design pixel: see scalePx in vite.config.ts */
+  --gutter: clamp(16px, 2vw, 32px);
   --section: clamp(56px, 10vh, 110px);
   --radius: 28px;
   --radius-sm: 16px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --max: 1360px;
 }
+/* above 1600px the whole design grows with the screen (held back on short, very wide ones) */
+@media (min-width: 1601px) { :root { --u: max(1px, min(100vw / 1600, 100svh / 800)); } }
 
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -62,7 +64,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 .stage { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
 .stage-canvas { position: absolute !important; inset: 0; width: 100% !important; height: 100% !important; }
 .stage-fallback { position: absolute; inset: 0; background: radial-gradient(60% 60% at 70% 45%, #1b1b1d 0%, #000 70%); }
-.page { position: relative; z-index: 1; }
+.page { position: relative; z-index: 1; overflow-x: clip; }
 
 /* ---------- Type ---------- */
 .display { font-family: var(--serif); font-weight: 400; font-size: var(--fs-display); line-height: 0.92; letter-spacing: -0.03em; }
@@ -76,7 +78,7 @@ button { cursor: pointer; background: none; border: 0; padding: 0; }
 @keyframes pulse { 50% { box-shadow: 0 0 0 8px rgba(255,255,255,0); } }
 .muted { color: var(--mute); }
 
-.wrap { width: 100%; max-width: calc(var(--max) + var(--gutter) * 2); margin-inline: auto; padding-inline: var(--gutter); }
+.wrap { width: 100%; padding-inline: var(--gutter); }
 .section { position: relative; padding-block: var(--section); }
 
 /* light band (PointAI-style paper) */

@@ -67,7 +67,7 @@ export const experienceCenter = {
   points: ['Photoreal try on, on a wall-mounted screen', 'A size from the measured body and your size chart', 'The photo is deleted when the session ends'],
   cta: 'See Your Fit',
   demo: 'Book your demo',
-  img: '/assets/img/uploads/experience-center.webp',
+  img: '/assets/img/uploads/experience-center.png',
   alt: 'A shopper looking at a try-on on her phone',
   note: 'Representational',
 }

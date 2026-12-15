@@ -4,12 +4,16 @@
  *
  * - The first paint is the look A photo (prerendered HTML). The particle engine loads after the page
  *   is idle and fades in over the photo at exactly the same place, so the swap can't be seen.
+ * - The story plays by itself and moves on to the second section (auto scroll). Scrolling, a tap or a key takes over;
+ *   shortly after the visitor lets go, it carries on from there.
+ * - The particles spread away from the mouse and flow back.
  * - Reduced motion, no WebGL or a lost WebGL context: a still layout with both looks side by side.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ScrollTrigger } from '../lib/gsap'
 import { hasWebGL, isTouch, prefersReducedMotion, QA } from '../lib/scene'
+import { autoScrollTo, isScrollStopped } from '../lib/smooth'
 import { lookBySlug, SHOPIFY_URL } from '../data/content'
 import { Pill } from './Flow'
 import { hero } from '../data/home'
@@ -19,7 +23,14 @@ import type { HeroMorph } from '../three/heroMorph'
 const LOOK_A = hero.lookA
 const LOOK_B = hero.lookB
 const CHAPTERS = hero.chapters
-const RAIL = hero.rail
+
+/** auto scroll: wait on the first view, then time for the hero story; the move on to the second section keeps that speed (seconds) */
+const AUTO_DELAY = 2
+const AUTO_DURATION = 11
+/** wait before it carries on after the visitor scrolled down or clicked; longer when they went back up */
+const AUTO_RESUME_DELAY = 1.2
+const AUTO_REPLAY_DELAY = 5
+let autoPlayed = false
 
 type Mode = 'poster' | 'live' | 'static'
 
@@ -45,17 +56,16 @@ export default function ParticleHero() {
     if (prefersReducedMotion() || !hasWebGL()) setMode('static')
   }, [])
 
-  // text, rail and readout follow scroll progress, with or without the particle engine
+  // text and readout follow scroll progress, with or without the particle engine
   useLayoutEffect(() => {
     const el = root.current
     if (!el || mode === 'static') return
     const q = <T extends HTMLElement>(s: string) => Array.from(el.querySelectorAll<T>(s))
-    const intro = q('.hm__intro, .hm__hint')
+    const intro = q('.hm__intro')
     const chapters = q('.hm__ch')
     const fin = el.querySelector<HTMLElement>('.hm__final')!
     const wearA = el.querySelector<HTMLElement>('.hm__wear-a')!
     const wearB = el.querySelector<HTMLElement>('.hm__wear-b')!
-    const rail = q('.hm__rail li')
     const posterA = el.querySelector<HTMLElement>('.hm__poster--a')!
     const posterB = el.querySelector<HTMLElement>('.hm__poster--b')!
     const cv = el.querySelector<HTMLElement>('.hm__canvas')!
@@ -76,8 +86,6 @@ export default function ParticleHero() {
       fin.style.pointerEvents = f > 0.5 ? 'auto' : 'none'
       show(wearA, 1 - seg(p, 0.4, 0.47), -10)
       show(wearB, seg(p, 0.6, 0.67), 10)
-      const at = p < 0.33 ? 0 : p < 0.61 ? 1 : p < 0.88 ? 2 : 3
-      rail.forEach((li, i) => li.classList.toggle('is-on', i === at))
       // at rest (start and end) the real photo shows; the particles take over only while they move
       if (engine.current) {
         const pa = 1 - seg(p, 0.004, 0.05), pb = seg(p, 0.9, 0.96)
@@ -134,17 +142,63 @@ export default function ParticleHero() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode === 'static'])
 
+  // auto scroll through the story, from wherever the visitor leaves it
+  useEffect(() => {
+    if (mode !== 'live' || QA) return
+    const inputs = ['wheel', 'touchstart', 'touchmove', 'pointerdown', 'keydown', 'scroll'] as const
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let cancel: (() => void) | undefined
+    let y = window.scrollY, up = false
+    const places = () => {
+      const el = root.current!
+      return { story: el.offsetHeight - window.innerHeight, next: el.offsetTop + el.offsetHeight }
+    }
+    /** still in the hero; after going back up, only while it fills the screen */
+    const inside = () => { const { story, next } = places(); return window.scrollY < (up ? story : next - 8) }
+    // every input restarts the countdown, so it never starts under the visitor's hands
+    const arm = () => {
+      clearTimeout(timer)
+      if (window.scrollY !== y) { up = window.scrollY < y; y = window.scrollY }
+      if (!inside()) return
+      const wait = up || (autoPlayed && y <= 4) ? AUTO_REPLAY_DELAY : autoPlayed ? AUTO_RESUME_DELAY : AUTO_DELAY
+      timer = setTimeout(play, wait * 1000)
+    }
+    const play = () => {
+      const el = root.current
+      if (!el || !inside()) return
+      // tab in the background, a menu / dialog open, or about to press a button: look again later
+      if (document.hidden || isScrollStopped() || el.querySelector('a:hover')) return arm()
+      autoPlayed = true
+      up = false
+      // on past the hero, at the same speed, until the second section fills the screen
+      const { story, next } = places()
+      cancel = autoScrollTo(next, (AUTO_DURATION * (next - window.scrollY)) / story)
+    }
+    inputs.forEach((n) => window.addEventListener(n, arm, { passive: true }))
+    arm()
+    return () => {
+      clearTimeout(timer)
+      inputs.forEach((n) => window.removeEventListener(n, arm))
+      cancel?.()
+    }
+  }, [mode])
+
   // resize + pointer
   useEffect(() => {
     if (mode !== 'live') return
     const onResize = () => engine.current?.resize()
     const onMove = (ev: PointerEvent) => engine.current?.setPointer((ev.clientX / innerWidth) * 2 - 1, (ev.clientY / innerHeight) * 2 - 1)
     window.addEventListener('resize', onResize)
-    if (!isTouch()) window.addEventListener('pointermove', onMove, { passive: true })
+    const onLeave = () => engine.current?.setPointer(0, 0, false)
+    if (!isTouch()) {
+      window.addEventListener('pointermove', onMove, { passive: true })
+      document.documentElement.addEventListener('pointerleave', onLeave)
+    }
     ScrollTrigger.addEventListener('refresh', onResize)
     return () => {
       window.removeEventListener('resize', onResize)
       window.removeEventListener('pointermove', onMove)
+      document.documentElement.removeEventListener('pointerleave', onLeave)
       ScrollTrigger.removeEventListener('refresh', onResize)
     }
   }, [mode])
@@ -154,8 +208,8 @@ export default function ParticleHero() {
       <div className="hm__stage">
         <div className="hm__light" aria-hidden="true" />
         <div className="hm__fig" ref={frame} aria-hidden="true">
-          <img className="hm__poster hm__poster--a" src={a} alt="" width={848} height={1264} fetchPriority="high" />
-          <img className="hm__poster hm__poster--b" src={b} alt="" width={848} height={1264} />
+          <img className="hm__poster hm__poster--a" src={a} alt="" width={848} height={1264} fetchPriority="high" draggable={false} />
+          <img className="hm__poster hm__poster--b" src={b} alt="" width={848} height={1264} draggable={false} />
         </div>
         <canvas className="hm__canvas" ref={canvas} aria-hidden="true" />
 
@@ -164,17 +218,12 @@ export default function ParticleHero() {
           <h1 id="hm-title" className="hm__tag"><em>{hero.headline[0]}</em> <em>{hero.headline[1]}</em></h1>
           <p className="hm__sub">{hero.sub}</p>
         </div>
-        <a className="hm__hint" href="#products">{hero.hint}<i /></a>
 
         <p className="hm__wear" aria-hidden="true">
           <span className="hm__wear-k">{hero.wearing}</span>
           <span className="hm__wear-a">{LOOK_A.name}</span>
           <span className="hm__wear-b">{LOOK_B.name}</span>
         </p>
-
-        <ol className="hm__rail" aria-hidden="true">
-          {RAIL.map((r, i) => <li key={r} className={i === 0 ? 'is-on' : ''}>{r}</li>)}
-        </ol>
 
         <div className="hm__chapters">
           {CHAPTERS.map((c) => (

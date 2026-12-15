@@ -65,8 +65,8 @@ const art = (src: string, alt: string, note?: string) => (
 const visuals: Record<string, ReactNode> = {
   'virtual-try-on': <div className="pt-sol__compare"><Compare before={tryOnLook.garment} after={tryOnLook.tryon} /></div>,
   'size-recommendation': <FitVisual />,
-  'ai-catalogue': art('/assets/img/solutions/ai-catalogue-casual.webp', P.art.catalogueAlt),
-  'digital-twin': art('/assets/img/solutions/digital-twin.webp', P.art.twinAlt, P.art.twinNote),
+  'ai-catalogue': art('/assets/img/solutions/ai-catalogue-casual.png', P.art.catalogueAlt),
+  'digital-twin': art('/assets/img/solutions/digital-twin.png', P.art.twinAlt, P.art.twinNote),
   accessories: <AccessoryStudio />,
 }
 

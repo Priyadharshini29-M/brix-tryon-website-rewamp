@@ -66,8 +66,8 @@
 /* ================= BRANDS MARQUEE ================= */
 .brands { margin-top: clamp(40px, 7vh, 76px); }
 .brands__row { overflow: hidden; mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-.brands__track { display: flex; align-items: center; gap: clamp(48px, 7vw, 96px); width: max-content; animation: marquee 38s linear infinite; }
-.brands__track img { height: 38px; width: auto; max-width: 160px; object-fit: contain; filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; opacity: .75; }
+.brands__track { display: flex; align-items: center; gap: clamp(44px, 6vw, 104px); width: max-content; animation: marquee 76s linear infinite; }
+.brands__track img { height: calc(var(--h, 64px) * var(--logo, 1)); width: auto; max-width: none; flex: none; object-fit: contain; filter: grayscale(1) contrast(1.4); mix-blend-mode: multiply; opacity: .75; }
 .brands__row:hover .brands__track { animation-play-state: paused; }
 @keyframes marquee { to { transform: translateX(-50%); } }
 @media (prefers-reduced-motion: reduce) { .brands__track, .look { animation: none; } }

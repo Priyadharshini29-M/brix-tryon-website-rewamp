@@ -95,21 +95,22 @@ function DotMark() {
     let raf = 0
     let alive = true
     const img = new Image()
-    img.src = '/assets/img/logo/brix-logo.png'
+    img.src = '/assets/img/logo/brix-tryon-wordmark.png'
     img.onload = () => {
       if (!alive) return
-      // the mark is the left square of the logo file
-      const N = 46
-      const side = img.naturalHeight
+      // the white artwork inside the logo's black tile: a 98 px square at (20, 20), two pixels to a dot
+      const N = 49
+      const side = N * 2
       const s = document.createElement('canvas')
-      s.width = s.height = N
+      s.width = s.height = side
       const sc = s.getContext('2d')!
-      sc.drawImage(img, 0, 0, side, side, 0, 0, N, N)
-      const px = sc.getImageData(0, 0, N, N).data
+      sc.drawImage(img, 20, 20, side, side, 0, 0, side, side)
+      const px = sc.getImageData(0, 0, side, side).data
+      const white = (x: number, y: number) => { const k = (y * side + x) * 4; return (px[k] * px[k + 3]) / 65025 }
       const dots: { x: number; y: number; a: number; r: number }[] = []
       for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const a = px[(y * N + x) * 4 + 3] / 255
-        if (a > 0.2) dots.push({ x, y, a, r: Math.random() * Math.PI * 2 })
+        const a = (white(x * 2, y * 2) + white(x * 2 + 1, y * 2) + white(x * 2, y * 2 + 1) + white(x * 2 + 1, y * 2 + 1)) / 4
+        if (a > 0.35) dots.push({ x, y, a: Math.min(1, a * 1.3), r: Math.random() * Math.PI * 2 })
       }
       const ctx = cv.getContext('2d')!
       const draw = (t: number) => {
@@ -136,26 +137,34 @@ function DotMark() {
   return <canvas ref={ref} className="pt-dotmark" aria-hidden="true" />
 }
 
+/** "Trusted by fashion brands": a thin logo strip. 4th section on Home; top of the footer on every other page. */
+export function TrustedBrands() {
+  if (!proof.confirmed) return null
+  return (
+    <section className="pt-foot__brands light" aria-label={FT.brandsLabel}>
+      <div className="wrap pt-foot__brands-in">
+        <p className="mono">{FT.brandsTitle[0]}<br />{FT.brandsTitle[1]}</p>
+        <div className="brands__row">
+          <div className="brands__track">
+            {/* four times over: the strip must outrun the widest screens */}
+            {[...brands, ...brands, ...brands, ...brands].map((b, i) => (
+              <img key={i} src={b.src} style={{ ['--h' as string]: `calc(${b.h} * var(--u))` }} alt={i < brands.length ? b.name : ''} aria-hidden={i >= brands.length} loading="lazy" />
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
 export default function Footer() {
   const { pathname } = useLocation()
   // the demo page has its own (longer) form
   const contact = pathname !== '/demo'
   return (
     <footer className="pt-foot">
-      {proof.confirmed && (
-        <section className="pt-foot__brands light" aria-label={FT.brandsLabel}>
-          <div className="wrap pt-foot__brands-in">
-            <p className="mono">{FT.brandsTitle[0]}<br />{FT.brandsTitle[1]}</p>
-            <div className="brands__row">
-              <div className="brands__track">
-                {[...brands, ...brands].map((b, i) => (
-                  <img key={i} src={b.src} alt={i < brands.length ? b.name : ''} aria-hidden={i >= brands.length} loading="lazy" />
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+      {/* Home shows the brands higher up, as its 4th section */}
+      {pathname !== '/' && <TrustedBrands />}
       {contact && (
         <section className="pt-foot__contact dark-solid" aria-labelledby="touch-h">
           <div className="wrap pt-foot__contact-in">

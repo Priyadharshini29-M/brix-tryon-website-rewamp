@@ -38,7 +38,7 @@ interface Options {
 
 /** relief grid (vertices across × down) */
 const GRID: Record<Quality, [number, number]> = { high: [200, 298], low: [120, 179] }
-const RING_AT = [0.255, 0.365, 0.47] // chest, waist, hip: fraction of the figure's height from the top
+export const RING_AT = [0.255, 0.365, 0.47] // chest, waist, hip: fraction of the figure's height from the top
 const MAX_TURN = 0.52 // radians either side of front
 
 /* ---------------- depth from a cutout ---------------- */
@@ -65,7 +65,7 @@ function bounds(img: ImageData) {
 }
 
 /** wide rows between shoulders and hands are arm + torso + arm: give each its own curve */
-function parts(img: ImageData, y: number, top: number, bot: number): [number, number][] {
+export function parts(img: ImageData, y: number, top: number, bot: number): [number, number][] {
   const W = img.width, t = (y - top) / Math.max(1, bot - top)
   const out: [number, number][] = []
   for (const [x0, x1] of runs(img, y)) {
@@ -79,7 +79,7 @@ function parts(img: ImageData, y: number, top: number, bot: number): [number, nu
 }
 
 /** depth in units of image height; front surface only */
-function depthMap(img: ImageData) {
+export function depthMap(img: ImageData) {
   const { width: W, height: H } = img
   const z = new Float32Array(W * H)
   const { top, bot } = bounds(img)
@@ -111,7 +111,7 @@ function depthMap(img: ImageData) {
   return { z, top, bot }
 }
 
-async function load(src: string) {
+export async function loadImage(src: string) {
   const img = new Image()
   img.decoding = 'async'
   img.src = src
@@ -119,7 +119,7 @@ async function load(src: string) {
   return img
 }
 
-function sample(img: HTMLImageElement, w: number, h: number) {
+export function sampleImage(img: HTMLImageElement, w: number, h: number) {
   const c = document.createElement('canvas')
   c.width = w
   c.height = h
@@ -131,7 +131,7 @@ function sample(img: HTMLImageElement, w: number, h: number) {
 
 /* ---------------- shaders ---------------- */
 
-const vert = /* glsl */ `
+export const bodyVert = /* glsl */ `
 uniform float uMix;
 uniform float uFrom;
 attribute float z0; attribute float z1; attribute float z2;
@@ -155,7 +155,7 @@ void main() {
 }
 `
 
-const frag = /* glsl */ `
+export const bodyFrag = /* glsl */ `
 uniform sampler2D t0; uniform sampler2D t1; uniform sampler2D t2;
 uniform float uMix;
 uniform float uFrom;
@@ -207,10 +207,10 @@ void main() {
 export async function createTwin({ canvas, frame, looks, quality, onLabels, onLost }: Options): Promise<Twin> {
   const srcs = looks.slice(0, 3)
   while (srcs.length < 3) srcs.push(srcs[srcs.length - 1])
-  const imgs = await Promise.all(srcs.map(load))
+  const imgs = await Promise.all(srcs.map(loadImage))
   const IW = imgs[0].naturalWidth || 848, IH = imgs[0].naturalHeight || 1264
   const [GW, GH] = GRID[quality]
-  const maps = imgs.map((im) => depthMap(sample(im, GW, GH)))
+  const maps = imgs.map((im) => depthMap(sampleImage(im, GW, GH)))
 
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setClearColor(0x000000, 0)
@@ -240,13 +240,13 @@ export async function createTwin({ canvas, frame, looks, quality, onLabels, onLo
     uForm: { value: 0 }, uMix: { value: 0 }, uFrom: { value: 0 }, uTime: { value: 0 },
     t0: { value: tex[0] }, t1: { value: tex[1] }, t2: { value: tex[2] },
   }
-  const mat = new ShaderMaterial({ uniforms: u, vertexShader: vert, fragmentShader: frag, transparent: true, depthWrite: true, depthTest: true })
+  const mat = new ShaderMaterial({ uniforms: u, vertexShader: bodyVert, fragmentShader: bodyFrag, transparent: true, depthWrite: true, depthTest: true })
   mat.extensions = { ...mat.extensions, derivatives: true } as typeof mat.extensions
   const mesh = new Mesh(geo, mat)
   mesh.frustumCulled = false
 
   // chest / waist / hip rings, sized from the first look's body
-  const m0 = maps[0], d0 = sample(imgs[0], GW, GH)
+  const m0 = maps[0], d0 = sampleImage(imgs[0], GW, GH)
   const ringMat = new LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false })
   const rings = RING_AT.map((t) => {
     const y = Math.round(m0.top + (m0.bot - m0.top) * t)

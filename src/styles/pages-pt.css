@@ -73,6 +73,8 @@
 #size-recommendation.pt-band { background: linear-gradient(180deg, #cfd2d6 0%, #e6e7e9 38%, #f4f4f4 58%, #fbfbfb 100%); }
 .pt-sol .pt-fit__stage { margin: 0; gap: clamp(16px, 3vw, 40px); }
 .pt-sol .pt-fit__figure { height: clamp(340px, 36vw, 500px); }
+@media (min-width: 820px) and (max-width: 899px) { .pt-sol .pt-fit__stage { gap: 84px; } }
+@media (min-width: 900px) and (max-width: 1180px) { .pt-sol .pt-fit__figure { height: 340px; } .pt-sol .pt-fit__stage { flex-direction: column; gap: 18px; } }
 
 /* mix & match: copy and controls on the left, phone on the right */
 .pt-sol--mix .pt-sol__grid { grid-template-areas: 'copy phone' 'ctrl phone'; row-gap: 34px; }
@@ -119,13 +121,13 @@
 
 /* ---------- Pricing ---------- */
 .pt-plans .toggle { justify-self: center; margin-bottom: 8px; }
-.pt-credits__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; max-width: 1060px; margin-inline: auto; }
+.pt-credits__grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; width: 100%; }
 .pt-credits__card { display: grid; justify-items: center; gap: 6px; padding: 30px 26px; border-radius: 20px; background: #fafafa; text-align: center;
   box-shadow: 0 8px 0 -3px rgba(0,0,0,.06), 0 14px 28px -18px rgba(0,0,0,.3); }
 .pt-credits__n { font-family: var(--serif); font-style: italic; font-size: clamp(4.4rem, 8vw, 6.4rem); line-height: .9; letter-spacing: -0.03em; }
 .pt-credits__card h3 { margin-top: 8px; font-size: 1.1rem; font-weight: 600; }
 .pt-roi .roi-quote { max-width: 860px; margin-inline: auto; width: 100%; }
-.pt-cmp .cmp, .pt-faq .faq__list { width: 100%; max-width: 1060px; margin-inline: auto; }
+.pt-cmp .cmp, .pt-faq .faq__list { width: 100%; }
 .light .cmp { border-color: rgba(0,0,0,.1); background: #fff; box-shadow: 0 14px 30px -24px rgba(0,0,0,.4); }
 .light .cmp th, .light .cmp td { border-bottom-color: rgba(0,0,0,.08); }
 .light .cmp th[scope='row'] { color: #5c5c61; }
@@ -207,7 +209,7 @@
 
 /* ---------- Book a demo (pointai.com/platform layout) ---------- */
 .pt-demo.pt-band { padding-top: 0; }
-.pt-demo-form { display: grid; gap: clamp(36px, 4vw, 56px); width: 100%; max-width: 1080px; margin-inline: auto; }
+.pt-demo-form { display: grid; gap: clamp(36px, 4vw, 56px); width: 100%; }
 .pt-explore { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .pt-explore__card { position: relative; display: grid; grid-template-columns: auto 1fr; gap: 14px; padding: 20px 22px 24px; border-radius: 18px; background: var(--pt-card);
   border: 2px solid transparent; cursor: pointer; box-shadow: 0 8px 0 -3px rgba(0,0,0,.06), 0 14px 28px -18px rgba(0,0,0,.3);
@@ -229,7 +231,7 @@
 .pt-about .pt-title { font-size: clamp(1.9rem, 3vw, 2.6rem); }
 .pt-about .form-grid { margin-top: 18px; gap: 20px 24px; }
 .pt-about.form-ok { text-align: center; border: 0; }
-.pt-expect { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; width: 100%; max-width: 1080px; margin: clamp(8px, 2vw, 20px) auto 0; padding: 0; list-style: none; }
+.pt-expect { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; width: 100%; margin: clamp(8px, 2vw, 20px) 0 0; padding: 0; list-style: none; }
 .pt-expect li { display: grid; grid-template-columns: 34px 1fr; gap: 10px; }
 .pt-expect h3 { font-size: 1rem; font-weight: 600; }
 .pt-expect p { color: #5c5c61; font-size: .9rem; }
@@ -272,7 +274,7 @@
   .pt-subnav-wrap { top: 96px; }
   .pt-sol__grid, .pt-sol--mix .pt-sol__grid { grid-template-columns: 1fr; grid-template-areas: 'copy' 'ctrl' 'phone'; }
   .pt-sol--flip .pt-sol__visual { order: 0; }
-  .pt-credits__grid, .pt-expect { grid-template-columns: 1fr; max-width: 460px; }
+  .pt-credits__grid, .pt-expect { grid-template-columns: 1fr; }
 }
 @media (max-width: 819px) {
   .pt-phero { padding-top: 130px; }
@@ -296,7 +298,7 @@
 .int-dir__stage.is-leads { min-height: 0; padding: 30px 0 0; perspective: none; transform-style: flat; }
 .int-dir__stage.is-leads::before, .int-dir__stage.is-leads::after, .int-dir__stage.is-leads .int-dir__orbit-card { display: none; }
 .int-dir__stage.is-leads .int-dir__lead-card, .int-dir__stage.is-leads .int-dir__look-card { display: none; }
-.int-dir__console.is-leads { width: min(100%,1220px); min-height: 0; overflow: hidden; border: 1px solid #dedede; border-radius: 20px; background: #f6f6f6; box-shadow: 0 28px 70px rgba(0,0,0,.32); color: #111; transform: none; animation: none; }
+.int-dir__console.is-leads { width: 100%; min-height: 0; overflow: hidden; border: 1px solid #dedede; border-radius: 20px; background: #f6f6f6; box-shadow: 0 28px 70px rgba(0,0,0,.32); color: #111; transform: none; animation: none; }
 .int-dir__console.is-leads .int-frame__body { gap: 20px; padding: clamp(18px,3vw,34px); }
 .int-dir__console.is-leads .tabs--pill { align-self: flex-start; }
 .int-leads-dashboard { display: grid; gap: 22px; min-width: 0; color: #111; }
@@ -391,7 +393,7 @@
 
 /* book a demo: features beside the form */
 @media (min-width: 1100px) {
-  .pt-demo-form { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); max-width: 1260px; align-items: start; gap: 28px; }
+  .pt-demo-form { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); align-items: start; gap: 28px; }
   .pt-explore { grid-template-columns: 1fr; gap: 10px; }
   .pt-explore__card { padding: 12px 16px; align-items: center; }
   .pt-explore__icon { width: 38px; height: 38px; }
@@ -722,7 +724,7 @@
 
 /* New reminder direction: editorial workflow board with a floating campaign message, no device mockup. */
 .int-rem--new { position: relative; width: 100%; max-width: 100%; padding-block: clamp(70px,8vw,116px); overflow: clip; color: #111; background: #e8e8e8; }
-.int-rem__new-wrap { display: grid; gap: clamp(44px,6vw,76px); width: min(100%,1488px); margin-inline: auto; }
+.int-rem__new-wrap { display: grid; gap: clamp(44px,6vw,76px); width: 100%; }
 .int-rem__new-head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 36px; align-items: end; }
 .int-rem__new-head > div:first-child { display: grid; gap: 16px; max-width: 850px; }
 .int-rem__new-head .int-rem__eyebrow { color: #666; font-size: .72rem; letter-spacing: .13em; }

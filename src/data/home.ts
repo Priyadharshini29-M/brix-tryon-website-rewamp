@@ -4,7 +4,6 @@ export const hero = {
   logoAlt: 'Brix Try On',
   headline: ['Turn every try-on into a lead,', 'and every lead into a sale.'] as const,
   sub: 'Most visitors leave without buying, and without a trace. Brix shows them your product on themselves, keeps their WhatsApp or email, and brings them back.',
-  hint: 'Scroll to watch one try-on',
   wearing: 'Wearing',
   lookA: { slug: 'crop-top', name: 'Crop top & jeans' },
   lookB: { slug: 'jumpsuit', name: 'Jumpsuit' },
@@ -13,7 +12,6 @@ export const hero = {
     { n: '02', kicker: 'Brix AI', title: 'Read to the pixel.', text: 'Body, pose and light are mapped. The old outfit lets go.' },
     { n: '03', kicker: 'The try-on', title: 'Re-dressed.', text: 'Your product on the same shopper. To keep the full look, they leave their WhatsApp or email.' },
   ],
-  rail: ['Photo', 'Dissolve', 'Rebuild', 'Reveal'],
   final: {
     pre: 'They tried it on.',
     em: 'Now you can reach them.',
@@ -46,7 +44,6 @@ export const phone = {
 export const sections = {
   products: { pre: 'Sell more from', em: 'the traffic you have', more: 'See all solutions' },
   voices: { pre: 'Loved by', em: 'fashion brands' },
-  mix: { pre: 'AI for', em: 'mix & match', line: 'Sell the outfit, not just the item.' },
   merchants: { pre: 'From try-on to', em: 'your marketing tools', more: 'See merchant tools' },
   trust: {
     pre: 'Why brands', em: 'trust Brix?',
@@ -56,15 +53,6 @@ export const sections = {
   journey: { pre: 'Start your', em: 'Brix journey' },
 }
 
-/** The 3D try-on ring in the trust band: the shopper's photo, then her looks; labels follow the photo's journey. */
-export const trustRing = {
-  shopperPhoto: 'Shopper photo',
-  uploaded: 'Uploaded · encrypted',
-  ready: 'Look ready · processed in India',
-  deletedCard: 'Photo deleted',
-  deletedStep: 'Deleted after try-on · never sold',
-}
-
 /** Measurements on the fit visual (Solutions). Illustrative. */
 export const fitLines = [
   { y: 27, k: 'Chest', v: '98 cm' },
@@ -72,17 +60,43 @@ export const fitLines = [
   { y: 50, k: 'Hips', v: '100 cm' },
 ]
 
-/** Dashboard in a floating window (FloatWindow). Screenshots are sample data (spec §8.4). */
+/** Dashboard in a floating window (FloatWindow). All figures and people are sample data (spec §8.4). */
 export const dashboard = {
   title: { pre: 'Every try-on and lead,', em: 'in one dashboard' },
   tabsLabel: 'Dashboard',
   url: 'admin.shopify.com/apps/brix-tryon',
   note: 'Sample dashboard · Brix Try-On admin',
   roiLink: 'Estimate what Brix would return for your store →',
-  shots: [
-    { id: 'tryon', name: 'Try-on analytics', alt: 'Brix Try-On dashboard: total try-ons, shoppers who tried on, add to carts after try-on, orders from try-on, try-ons per day and the try-on to cart funnel' },
-    { id: 'leads', name: 'Leads', alt: 'Brix Try-On leads dashboard: shoppers who shared their email or phone after a try-on' },
-  ],
+  shots: [{ id: 'tryon', name: 'Try-on analytics' }, { id: 'leads', name: 'Leads' }],
+  analytics: {
+    plan: 'Growth plan', used: 128, quota: 150, usedUnit: 'try-ons',
+    stats: [
+      { k: 'Total try-ons', n: 128, d: '+12% vs. previous period' },
+      { k: 'Shoppers who tried on', n: 52, d: '+9% vs. previous period' },
+      { k: 'Looks shared', n: 12, d: 'WhatsApp, saved images' },
+      { k: 'Garments tried', n: 18, d: 'of 24 enabled' },
+    ],
+    rates: [
+      { k: 'Add to carts after try-on', n: 52, d: 'items added to cart' },
+      { k: 'Garment acceptance', n: 64.1, suf: '%', d: 'try-ons shoppers liked' },
+      { k: 'Try-ons per add to cart', n: 2.5, d: 'on average' },
+      { k: 'Orders from try-on', n: 34, rev: 81566, d: 'revenue' },
+    ] as { k: string; n: number; d: string; suf?: string; rev?: number }[],
+    daysTitle: 'Try-ons per day', daysNote: 'Last 14 days',
+    days: [3, 5, 4, 6, 9, 12, 8, 7, 10, 6, 5, 9, 11, 14],
+    funnelTitle: 'From try-on to order',
+    funnel: [{ k: 'Try-ons', n: 128, pct: 100 }, { k: 'Liked', n: 82, pct: 64 }, { k: 'Added to cart', n: 52, pct: 41 }, { k: 'Orders', n: 34, pct: 27 }],
+  },
+  leads: {
+    totalLabel: 'Total leads', total: 15,
+    stats: [{ k: 'Confirmed', n: 9 }, { k: 'Added to cart or bought', n: 5 }, { k: 'Sent to your tools', n: 9 }],
+    tried: 'Tried on', sent: 'Sent to',
+    people: [
+      { name: 'Anita S.', contact: '+91 98••• ••210', look: 'kurta-set', status: 'Confirmed', to: 'Shopify', hot: true },
+      { name: 'Arjun P.', contact: 'ar•••@gmail.com', look: 'suit', status: 'Code sent', to: '—', hot: false },
+      { name: 'Meera N.', contact: '+91 90••• ••122', look: 'partywear', status: 'Confirmed', to: 'Klaviyo', hot: true },
+    ],
+  },
 }
 
 /** Size scan (FitFinder). Measurements and the size are illustrative. */
@@ -101,6 +115,90 @@ export const fitScan = {
   done: 'Scan complete',
   best: 'Best fit',
   fitNote: 'Regular fit · from your size chart',
+}
+
+/** AI Studio (AiStudio): the four kinds of product photo. rows: what the photo is, and what happens on the model; details name what the close-ups show; app is the shop on the phone. */
+export const aiStudio = {
+  title: { pre: 'From product photo', em: 'to model' },
+  flows: [
+    { k: 'Flat lay', rows: ['Laid flat, shot from above.', 'The flat pieces, worn by her and by him.'] },
+    { k: 'Ghost mannequin', rows: ['Keeps its worn shape, nobody inside.', 'The same clothes, at the same size, on people.'] },
+    { k: 'Accessories', rows: ['Cut out and shown on its own.', 'Fitted to the eyes, at the right size.'] },
+    { k: 'Infographic', rows: ['Every feature named, ready to post.', 'Product posters made from the same photos.'] },
+  ],
+  /** the infographic posters, hers and his: only what the photo shows */
+  posters: [
+    { title: 'Pleated skirt', labels: ['High waist', 'Fine pleats', 'Midi length'] },
+    { title: 'Hoodie', labels: ['Drawstring hood', 'Front pocket', 'Ribbed hem'] },
+  ],
+  app: { kicker: 'New in', title: 'Casuals', cards: ['Overshirt & jeans', 'Jumpsuit', 'White tee', 'Sunglasses'] },
+  pause: 'Pause',
+  play: 'Play',
+  more: 'Explore AI Studio',
+}
+
+/** "Find my size" walkthrough (SizeFlow). The person, the measurements and the size are illustrative. */
+export const sizeFlow = {
+  title: { pre: 'Their exact size,', em: 'in one scan' },
+  text: 'Shoppers tap one button, answer a few quick questions and stand in front of their camera. Brix scans their body and shows the size to buy.',
+  look: 'sports-wear',
+  steps: [
+    { k: 'Tap “Find my size”', t: 'The button sits on your product page, next to the sizes.' },
+    { k: 'Add a few details', t: 'Height, weight, age, gender, body shape and the fit they like.' },
+    { k: 'Allow the camera', t: 'The browser asks first. Nothing starts until they say yes.' },
+    { k: 'Stand straight', t: 'On-screen guides help them line up, head to toe.' },
+    { k: 'Full-body scan', t: 'The scan moves from head to toe and measures chest, waist and hip.' },
+    { k: 'Get the exact size', t: 'Their measurements and fit choice become one recommended size.' },
+  ],
+  /** the three Home cards: each plays the steps from…to (indexes into steps) */
+  cards: [
+    { from: 0, to: 1, k: 'Answer a few questions', t: 'Shoppers tap “Find my size” on your product page, then add their height, weight, age, gender, body shape and the fit they like.' },
+    { from: 2, to: 3, k: 'Stand in front of the camera', t: 'They allow the camera and stand straight. On-screen guides help them line up, head to toe.' },
+    { from: 4, to: 5, k: 'Get the exact size', t: 'Brix scans the full body, measures chest, waist and hip, and shows the one size to buy.' },
+  ],
+  more: 'See size recommendation',
+  /** label, value, unit, how full its slider is */
+  fields: [['Height', '165', 'cm', 0.52], ['Weight', '58', 'kg', 0.4], ['Age', '27', '', 0.3], ['Gender', 'Female', '', 1]] as [string, string, string, number][],
+  shapes: ['Hourglass', 'Pear', 'Straight', 'Round'],
+  shape: 'Hourglass',
+  fits: ['Slim', 'Regular', 'Relaxed'],
+  fit: 'Regular',
+  measures: [['Chest', '86 cm'], ['Waist', '70 cm'], ['Hip', '94 cm']] as [string, string][],
+  sizes: ['XS', 'S', 'M', 'L'],
+  size: 'S',
+  ui: {
+    store: 'yourstore',
+    find: 'Find my size',
+    add: 'Add to cart',
+    details: 'About you',
+    shape: 'Body shape',
+    fit: 'Preferred fit',
+    next: 'Continue',
+    ask: 'Allow “yourstore” to use your camera?',
+    askWhy: 'It is used to scan your body and find your size.',
+    deny: 'Don’t allow',
+    allow: 'Allow',
+    stand: 'Stand straight',
+    hold: 'Perfect, hold still',
+    scanning: (n: number) => `Scanning ${n}%`,
+    scanned: 'Scan complete',
+    yours: 'Your recommended size',
+    addSize: (s: string) => `Add size ${s} to cart`,
+    best: 'Recommended size',
+    why: 'Matches the body scan and a regular fit.',
+    pause: 'Pause the animation',
+    play: 'Play the animation',
+  },
+}
+
+/** The full-screen size scene (SizeStory): its three headlines, shown one after another in the same place. Steps, details and the size come from sizeFlow. */
+export const sizeStory = {
+  label: 'How size recommendation works',
+  scenes: [
+    { kicker: 'It starts on your product page', lines: ['No more', 'guessing'] },
+    { kicker: 'Then the camera takes a look', lines: ['Stand', 'straight'] },
+    { kicker: 'One scan, head to toe', lines: ['The exact', 'size'] },
+  ],
 }
 
 /** 3D twin (TwinSection). */
@@ -180,9 +278,9 @@ export const shopperSteps = {
   title: { pre: 'From the product page to the look,', em: 'in a few taps.' },
   text: 'Shoppers see how a garment really sits on them before they buy, using their own photo, uploaded or captured live.',
   steps: [
-    { n: '1', t: 'Tap Try on', img: '/assets/img/uploads/feature-1.webp', alt: 'A shopper about to tap Try on on a product page on her phone' },
-    { n: '2', t: 'Capture live', img: '/assets/img/uploads/feature-2.webp', alt: 'A phone camera capturing a full-length live photo of a shopper' },
-    { n: '3', t: 'See the look', img: '/assets/img/uploads/feature-3.webp', alt: 'A phone showing the shopper wearing a blush pink blazer and trousers' },
+    { n: '1', t: 'Tap Try on', img: '/assets/img/uploads/feature-1.png', alt: 'A shopper about to tap Try on on a product page on her phone' },
+    { n: '2', t: 'Capture live', img: '/assets/img/uploads/feature-2.png', alt: 'A phone camera capturing a full-length live photo of a shopper' },
+    { n: '3', t: 'See the look', img: '/assets/img/uploads/feature-3.png', alt: 'A phone showing the shopper wearing a blush pink blazer and trousers' },
   ],
   points: [
     ['04', 'Your real garment', 'Print, texture, seams and buttons come straight from your product photo, placed on the shopper.'],
@@ -191,49 +289,19 @@ export const shopperSteps = {
   ] as [string, string, string][],
 }
 
-/** "Every garment": the strip of every look. */
+/** "Every garment" (EveryGarment): a woman and a man being dressed. */
 export const everyGarment = {
   kicker: 'Every garment',
   title: { pre: 'Trained on every kind of garment,', em: 'so every look fits right.' },
   text: 'Brix Try-On’s AI is trained on a wide range of garments, so it understands the hemline, the drape and the fit. The preview on the shopper’s own photo shows how the garment really sits.',
-  size: (s: string) => `Try on · Size ${s}`,
+  who: ['For her', 'For him'],
+  size: (s: string) => `Size ${s}`,
+  try: (title: string) => `Try on: ${title}`,
+  pause: 'Pause',
+  play: 'Play',
   alt: (title: string) => `${title} try on example`,
   more: 'See all examples',
   note: 'Representational AI previews.',
-}
-
-/** "Shopper photos: Handled with care." (the trust band). */
-export const photos = {
-  kicker: 'Shopper photos',
-  title: { pre: 'Handled', em: 'with care.' },
-  text: 'A shopper trusts your store with a photo of themselves. Here is exactly what happens to it.',
-  link: 'How Brix handles photos →',
-  badges: ['Processed and stored in India', 'Encrypted connections (HTTPS)', 'Follows India’s DPDP Act, 2023', 'Never sold or used for ads'],
-  means: { title: 'What this means for you', text: 'Choose who you are to see how your data is handled.' },
-  tabs: { shoppers: 'For shoppers', merchants: 'For merchants' },
-  shoppers: [
-    ['Used only for your look', 'Your photo is used to create your try-on image. It is not sold or used for ads.'],
-    ['See, fix or erase', 'Ask the store or Brix to show, correct or erase your data, and withdraw marketing consent whenever you like.'],
-    ['Sharing is your choice', 'A look goes to WhatsApp only when you tap share.'],
-    ['Parent’s consent under 18', 'Shoppers under 18 need a parent or guardian’s consent to use try-on.'],
-  ] as [string, string][],
-  merchants: [
-    ['Leads, not photos', 'You see the email, phone number and consent choice a shopper enters, never their photo.'],
-    ['Consent notice is yours', 'You can switch the consent notice on or off for your store. We recommend leaving it on.'],
-    ['Marketing, with consent', 'Contact shoppers only as their consent allows and as marketing and telecom laws require.'],
-    ['A clean exit', 'When you uninstall, Shopify access is revoked and your store’s data is deleted or anonymised within the retention periods in our Privacy Policy.'],
-  ] as [string, string][],
-  journey: {
-    title: 'The journey of a photo',
-    text: 'From the first tap to deletion, in four steps.',
-    steps: [
-      ['Shopper says yes', 'A consent notice appears before any photo is taken or uploaded.'],
-      ['Sent securely', 'The photo travels over an encrypted connection to be processed.'],
-      ['Try-on is created', 'A short-lived job renders the garment on the shopper’s photo.'],
-      ['Working copies wiped', 'Temporary files are deleted when the job finishes. Shoppers can delete their photo and looks any time.'],
-    ] as [string, string][],
-  },
-  policy: 'Privacy Policy',
 }
 
 /** Testimonials kicker above "Loved by fashion brands". */
