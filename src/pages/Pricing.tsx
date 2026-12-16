@@ -4,13 +4,23 @@ import { PricingCards } from '../sections/Pricing'
 import { FaqList } from '../sections/Faq'
 import RoiCalculator from '../components/RoiCalculator'
 import { Pill } from '../sections/Flow'
-import { plans, proof, SHOPIFY_URL } from '../data/content'
+import { lookBySlug, plans, proof, SHOPIFY_URL } from '../data/content'
 import { useAccess } from '../lib/useAccess'
 import { cta } from '../data/common'
 import { pricingPage as P, plansIntro } from '../data/pricing'
+import PageScene from '../components/PageScene'
+import type { WallData } from '../three/tryOnWall'
 import { CreditsWallet, CreditsHow, CreditsWhy } from '../sections/LiveBlocks'
 
 const C = P.compare
+
+/** the looks on the giant shop screen; a try-on uses 3 credits for ethnic wear and 2 for Western wear */
+const WALL_LOOKS = ['partywear', 'jumpsuit', 'sharara', 'skirt', 'kurta-set', 'bridal-gown'].map(lookBySlug)
+const WALL: WallData = {
+  start: lookBySlug('crop-top').tryonHd,
+  items: WALL_LOOKS.map((l) => ({ title: l.title, category: l.category, size: l.size, credits: l.category === 'Ethnic wear' ? 3 : 2, garment: l.garment, person: l.tryonHd })),
+  text: P.scene.screen,
+}
 
 const has = (id: string, ids: string[]) => (ids.includes(id) ? '✓' : '—')
 const rows: [string, (id: string) => string][] = [
@@ -20,7 +30,9 @@ const rows: [string, (id: string) => string][] = [
   [C.rows.topUp, (id) => `$${plans.find((x) => x.id === id)!.topUp}`],
   [C.rows.wallet, (id) => { const c = plans.find((x) => x.id === id)!.walletCap; return c === null ? C.unlimited : C.upTo(c) }],
   [C.rows.tryOn, (id) => has(id, ['free', 'growth', 'pro'])],
-  [C.rows.size, (id) => has(id, ['free', 'growth', 'pro'])],
+  [C.rows.emails, (id) => (id === 'free' ? C.copyOnly : '✓')],
+  [C.rows.phones, (id) => has(id, ['growth', 'pro'])],
+  [C.rows.size, (id) => has(id, ['growth', 'pro'])],
   [C.rows.analytics, (id) => (id === 'free' ? C.basic : C.advanced)],
   [C.rows.intent, (id) => has(id, ['growth', 'pro'])],
   [C.rows.leads, (id) => has(id, ['pro'])],
@@ -32,11 +44,19 @@ export default function PricingPage() {
   const [fit, setFit] = useState<string>()
   const onPlan = useCallback((id: string) => setFit(id), [])
   const { show } = useAccess()
+  const [worn, setWorn] = useState(0)
   const quote = proof.confirmed ? proof.testimonials[0] : null
   return (
     <PageShell pill={P.pill} pre={P.title.pre} em={P.title.em} meta={P.meta}
       intro={P.intro}
-      actions={<><Pill href={SHOPIFY_URL}>{cta.install}</Pill><Pill light onClick={() => show()}>{cta.demo}</Pill></>}>
+      actions={<><Pill href={SHOPIFY_URL}>{cta.install}</Pill><Pill light onClick={() => show()}>{cta.demo}</Pill></>}
+      sceneName="wall"
+      scene={<>
+        <PageScene kind="wall" wall={WALL} label={P.scene.label} onFront={setWorn}
+          tags={[<Fragment key="worn">{WALL.items[worn].title}<small>{P.scene.credits(WALL.items[worn].credits)}</small></Fragment>]}
+          fallback={<img className="ps-still" src={WALL.items[0].person} alt={WALL.items[0].title} width={848} height={1264} />} />
+        <p className="ps-hint">{P.scene.hint}</p>
+      </>}>
 
       <Band id="plans" tone="dark" pre={P.plans.pre} em={P.plans.em} className="pt-plans" intro={plansIntro}>
         <PricingCards standalone highlight={fit} />

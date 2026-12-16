@@ -31,8 +31,6 @@
 .pt-phero--photo .wrap { position: relative; z-index: 2; }
 .pt-phero--photo .pt-title { color: #c9c9cd; }
 .pt-phero--photo .pt-phero__lede { color: #e4e4e6; }
-.pt-phero--photo .pt-scroll { z-index: 2; color: #c7c7cc; }
-.pt-phero--photo .pt-scroll i { background: linear-gradient(#c7c7cc, transparent); }
 
 /* ---------- bands ---------- */
 .pt-band { position: relative; padding-block: clamp(52px, 8vh, 84px); scroll-margin-top: 40px; }

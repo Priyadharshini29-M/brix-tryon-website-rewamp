@@ -25,7 +25,7 @@ export function PricingCards({ standalone = false, highlight }: { standalone?: b
       </div>
       <div className={`plans ${standalone ? "plans--page" : ""} ${more ? "is-more" : ""}`}>
         {plans.map((p) => {
-          const price = p.monthly === 0 ? 'Free' : yearly && p.yearly ? `$${p.yearly}` : `$${p.monthly}`
+          const price = p.monthly === 0 ? p.price ?? 'Free' : yearly && p.yearly ? `$${p.yearly}` : `$${p.monthly}`
           return (
             <article key={p.id} className={`plan ${p.id === 'pro' ? 'plan--hot' : ''} ${highlight === p.id ? 'plan--fit' : ''}`} onPointerMove={tilt} onPointerLeave={reset}>
               {highlight === p.id ? <span className="plan__badge plan__badge--fit mono">Best fit for your store</span> : p.badge && <span className="plan__badge mono">{p.badge}</span>}
@@ -33,7 +33,7 @@ export function PricingCards({ standalone = false, highlight }: { standalone?: b
                 {p.kicker && <p className="mono muted">{p.kicker}</p>}
                 <h3 className="h3">{p.title ?? p.name}</h3>
                 <p className="plan__tagline">{p.tagline}</p>
-                <p className="plan__price"><b>{price}</b>{p.monthly > 0 && <small>{yearly ? '/ year' : '/ month'}</small>}</p>
+                <p className={`plan__price ${p.price ? 'plan__price--words' : ''}`}><b>{price}</b>{p.monthly > 0 && <small>{yearly ? '/ year' : '/ month'}</small>}</p>
                 {p.monthly > 0 && <p className="muted plan__alt">{yearly ? `or $${p.monthly}/month` : billing.yearly(p.yearly!)}</p>}
                 {p.intro && <p className="muted plan__alt">{p.intro}</p>}
               </header>

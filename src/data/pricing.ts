@@ -87,10 +87,19 @@ export const pricingPage = {
   title: { pre: 'Start free.', em: 'See what it returns.' },
   meta: 'Pricing & ROI | Brix Try-On',
   intro: 'Start free with 10 credits a month. Move to Growth to spend credits on your most interested visitors, or Pro to send every lead to your marketing tools. Prices in USD, billed through Shopify.',
+  scene: {
+    label: 'A shopper stands in front of a giant shop screen. Each outfit tapped on the screen appears on them.',
+    credits: (n: number) => `This try-on: ${n} credits`,
+    hint: 'Tap any outfit on the screen',
+    screen: {
+      url: 'yourstore.com', bar: 'Virtual try-on on every look', store: 'Your Store', list: 'New in', size: 'Your size',
+      tryOn: 'Try On This Look', busy: 'Dressing you…', done: 'That’s you', more: 'More looks', credits: (n: number) => `Uses ${n} credits`,
+    },
+  },
   plans: { pre: 'Plans that grow', em: 'with your traffic' },
   credits: {
     pre: 'Every try-on,', em: 'a few credits',
-    intro: 'Bought credits stay in your wallet: up to 100 on Free, unlimited on Growth and Pro. Buy between 1 and 10,000 at a time.',
+    intro: 'Bought credits stay in your wallet, with no limit on any plan. Buy between 1 and 10,000 at a time.',
     perTryOn: 'credits per try-on',
   },
   roi: {
@@ -107,6 +116,7 @@ export const pricingPage = {
     unlimited: 'Unlimited',
     upTo: (n: number) => `Up to ${n}`,
     basic: 'Basic',
+    copyOnly: 'Copy only',
     advanced: 'Advanced',
     rows: {
       monthly: 'Monthly price',
@@ -115,7 +125,9 @@ export const pricingPage = {
       topUp: 'Extra credits',
       wallet: 'Bought credits held',
       tryOn: 'AI try-on on product & collection pages',
-      size: 'Size chart & suggested size',
+      emails: 'Shopper email collection',
+      phones: 'Shopper phone numbers',
+      size: 'Size recommendation',
       analytics: 'Try-on analytics',
       intent: 'Smart activation by buying intent',
       leads: 'Automated lead delivery',
@@ -138,7 +150,7 @@ export const creditsWallet = {
   mixNames: { western: 'Western wear', saree: 'Sarees', ethnic: 'Other ethnic wear' },
   topUp: {
     kicker: 'Top up anytime',
-    wallet: 'Bought credits stay in your wallet · up to 100 on Free, unlimited on Growth and Pro',
+    wallet: 'Bought credits stay in your wallet · no limit on any plan',
     title: 'Extra try-ons',
     text: (price: string, plan: string) => `Need more than your monthly credits? Add credits in the Brix TryOn app at ${price} each on ${plan}.`,
     planLabel: 'Plan',
@@ -160,7 +172,7 @@ export const creditsHow = {
     { k: 'Step 2', tag: 'uses 2 to 5 credits', t: 'Brix creates the try-on', d: 'The AI dresses the shopper in your garment. That try-on image uses 2 credits for Western wear, 5 for sarees or 3 for other ethnic wear from your monthly balance.' },
     { k: 'Step 3', t: 'Shopper decides with confidence', d: 'They see the garment on themselves, then add to cart or leave their details with you.' },
   ],
-  wallet: { title: 'Monthly credits', plan: 'Growth plan', left: 8, of: 50, leftLabel: 'credits left this month', made: '21 Western try-ons created', extra: 'Extra credits $0.065 each', note: 'Illustrative example.' },
+  wallet: { title: 'Monthly credits', plan: 'Growth plan', left: 8, of: 50, leftLabel: 'credits left this month', made: '21 Western try-ons created', extra: 'Extra credits $0.07 each', note: 'Illustrative example.' },
 }
 
 /** "Estimate your credits" (number box, no slider). */
@@ -170,7 +182,7 @@ export const creditsEstimate = {
   unit: 'try-ons / month',
   mostly: 'Mostly',
   options: { western: 'Western wear (2 credits a try-on)', ethnic: 'Ethnic wear (3 credits a try-on)', saree: 'Sarees (5 credits a try-on)' },
-  text: 'Free includes 10 credits a month (add up to 100 at $0.08 each), Growth 50 for $9 (extra $0.065 each) and Pro 170 for $29 (extra $0.06 each). Need more volume? Enterprise is sized to your store.',
+  text: 'Free includes 10 credits a month (extra $0.09 each), Growth 50 for $9 (extra $0.07 each) and Pro 170 for $29 (extra $0.058 each). Need more volume? Enterprise is sized to your store.',
   cost: 'Estimated monthly cost',
   plan: 'Best-fit plan',
   included: 'Credits included',
@@ -185,7 +197,7 @@ export const creditsWhy = {
   title: { pre: 'What every credit does', em: 'for your shoppers.' },
   items: [
     ['They see it on themselves', 'Each credit turns one product photo into a preview on the shopper\'s own photo, so they stop guessing.'],
-    ['They pick the right size', 'Your size chart sits under the try-on, so the look and the fit are answered in one place.'],
+    ['They pick the right size', 'On Growth and Pro, Brix suggests a size from your size chart, so the look and the fit are answered in one place.'],
     ['They buy with fewer doubts', 'Confident shoppers add to cart faster, which means fewer doubts at checkout and fewer returns.'],
     ['They come back to their look', 'If a shopper leaves, a WhatsApp reminder can bring their saved try-on back to them 30 minutes later.'],
   ] as [string, string][],

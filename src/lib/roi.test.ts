@@ -6,16 +6,18 @@ const plans: RoiPlan[] = sitePlans.map(({ id, name, monthly, credits, topUp, wal
 const base: RoiInputs = { ...roiDefaults, creditsPerTryOn: creditsPerTryOn[roiDefaults.mix] }
 
 describe('pickPlan', () => {
-  it('uses Free while the 10 included + 100 wallet credits cover it', () => {
+  it('stays on Free with extra credits while that is cheapest', () => {
     const r = pickPlan(110, plans)
     expect(r.plan.id).toBe('free')
-    expect(r.cost).toBeCloseTo(8, 2) // 100 × $0.08
+    expect(r.cost).toBeCloseTo(9, 2) // 100 × $0.09
   })
 
-  it('leaves Free once the wallet cap is exceeded', () => {
-    const r = pickPlan(111, plans)
+  it('switches from Free to Growth where Growth becomes cheaper', () => {
+    // Free: (c-10)·0.09 ; Growth: 9 + (c-50)·0.07 → equal at c = 320
+    expect(pickPlan(310, plans).plan.id).toBe('free')
+    const r = pickPlan(330, plans)
     expect(r.plan.id).toBe('growth')
-    expect(r.cost).toBe(12.97) // 9 + 61 × 0.065 = 12.965, rounded to cents
+    expect(r.cost).toBeCloseTo(28.6, 2) // 9 + 280 × 0.07
   })
 
   it('prefers Free at zero usage, at zero cost', () => {
@@ -25,33 +27,32 @@ describe('pickPlan', () => {
   })
 
   it('switches from Growth to Pro where Pro becomes cheaper', () => {
-    // Growth: 9 + (c-50)·0.065 ; Pro: 29 + (c-170)·0.06 → equal at c = 2,610
-    expect(pickPlan(2600, plans).plan.id).toBe('growth')
-    expect(pickPlan(2620, plans).plan.id).toBe('pro')
+    // Growth: 9 + (c-50)·0.07 ; Pro: 29 + (c-170)·0.058 → equal at c ≈ 1,137
+    expect(pickPlan(1130, plans).plan.id).toBe('growth')
+    expect(pickPlan(1145, plans).plan.id).toBe('pro')
   })
 
-  it('never picks a plan it cannot afford to cap', () => {
-    for (const c of [0, 50, 110, 111, 1000, 50000]) {
-      const r = pickPlan(c, plans)
-      if (r.plan.walletCap !== null) expect(r.overage).toBeLessThanOrEqual(r.plan.walletCap)
-    }
+  it('skips a plan once its wallet cap is exceeded', () => {
+    const capped = plans.map((p) => (p.id === 'free' ? { ...p, walletCap: 100 } : p))
+    expect(pickPlan(110, capped).plan.id).toBe('free')
+    expect(pickPlan(111, capped).plan.id).toBe('growth')
   })
 })
 
 describe('calculateRoi', () => {
   it('computes the defaults', () => {
     const r = calculateRoi(base, plans)
-    // Example store: 30,000 × 4% = 1,200 try-ons × 2 credits = 2,400 credits → Growth: 9 + 2,350 × 0.065 = 161.75 (Pro would be 162.80)
+    // Example store: 30,000 × 4% = 1,200 try-ons × 2 credits = 2,400 credits → Pro: 29 + 2,230 × 0.058 = 158.34 (Growth would be 173.50)
     expect(r.tryOns).toBe(1200)
     expect(r.creditsNeeded).toBe(2400)
-    expect(r.plan.id).toBe('growth')
-    expect(r.monthlyCost).toBeCloseTo(161.75, 2)
+    expect(r.plan.id).toBe('pro')
+    expect(r.monthlyCost).toBeCloseTo(158.34, 2)
     // base orders 30, extra 6 → $360; returns avoided (36 × 25% × 18%) = 1.62 → $97.20
     expect(r.extraRevenue).toBeCloseTo(360, 2)
     expect(r.returnSavings).toBeCloseTo(97.2, 2)
     expect(r.monthlyGain).toBeCloseTo(457.2, 2)
-    expect(r.roiMultiple).toBeCloseTo(457.2 / 161.75, 4)
-    expect(r.paybackDays).toBeCloseTo((161.75 / 457.2) * 30, 4)
+    expect(r.roiMultiple).toBeCloseTo(457.2 / 158.34, 4)
+    expect(r.paybackDays).toBeCloseTo((158.34 / 457.2) * 30, 4)
   })
 
   it('handles zero try-ons: free, no gain, no ROI', () => {
@@ -63,7 +64,7 @@ describe('calculateRoi', () => {
   })
 
   it('returns null ROI (not Infinity) when gain exists but cost is zero', () => {
-    const r = calculateRoi({ ...base, visits: 100, tryOnShare: 10 }, plans) // 10 try-ons × 2 = 20 credits, Free: 10 extra × 0.08
+    const r = calculateRoi({ ...base, visits: 100, tryOnShare: 10 }, plans) // 10 try-ons × 2 = 20 credits, Free: 10 extra × 0.09
     expect(r.plan.id).toBe('free')
     const zero = calculateRoi({ ...base, visits: 50, tryOnShare: 10 }, plans) // 5 × 2 = 10 credits: fully included
     expect(zero.monthlyCost).toBe(0)

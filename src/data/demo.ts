@@ -5,6 +5,7 @@ export const demoPage = {
   title: { pre: 'See the leads Brix could', em: 'bring your store' },
   meta: 'Book a 15-minute demo | Brix Try-On',
   intro: 'Pick what interests you, tell us about your store, and we’ll show try-on and lead capture on your own products in 15 minutes.',
+  sceneLabel: '3D clock counting the 15 minutes of the demo, with product photos around it',
   expectLabel: 'What to expect',
   expect: [
     ['15 minutes', 'A live walkthrough on your own products, not a slide deck.'],

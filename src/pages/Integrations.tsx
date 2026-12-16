@@ -1,5 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import PageShell, { Band } from '../components/PageShell'
+import PageScene from '../components/PageScene'
 import Tabs from '../components/Tabs'
 import { Pill, Title } from '../sections/Flow'
 import { useAccess } from '../lib/useAccess'
@@ -11,6 +12,10 @@ const RM = P.reminders
 const D = P.directory
 
 type Item = IntegrationItem
+
+// short names for the 3D tiles
+const TOOLS = integrationItems.map((i) => ({ letter: i.letter, name: i.name.split(',')[0] }))
+const LEADS = ['jumpsuit', 'hoodie', 'skirt', 'cargo-pants', 'partywear', 'suit'].map((s) => looks.find((l) => l.slug === s)!.tryon)
 
 const TABS = integrationTabs
 const ITEMS = integrationItems
@@ -38,6 +43,7 @@ function IntegrationsHero({ onDemo }: { onDemo: () => void }) {
           </div>
           <div className="int-hero__proof"><span className="int-hero__pulse" /> Live on Shopify <b /> WhatsApp, email & automation</div>
         </div>
+        <PageScene kind="hub" data={{ images: LEADS, tools: TOOLS }} label={P.sceneLabel} fallback={
         <div className="int-scene int-scene--phone" aria-label="Three-dimensional animation of a fashion shopping app with floating product cards" role="img">
           <div className="int-scene__glow" />
           <div className="int-phone-rig" aria-hidden="true">
@@ -67,6 +73,7 @@ function IntegrationsHero({ onDemo }: { onDemo: () => void }) {
           <span className="int-scene__count mono">02 / 06</span>
           <span className="int-scene__caption mono">Shopper experience / connected commerce</span>
         </div>
+        } />
       </div>
     </section>
   )

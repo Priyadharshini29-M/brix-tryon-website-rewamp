@@ -244,9 +244,9 @@ fieldset.pick { border: 0; margin: 0; padding: 0; min-width: 0; }
 .pg .toggle { justify-self: start; width: max-content; }
 
 /* ---------- Brand wordmark (black on transparent: inverted on dark surfaces) ---------- */
-.brand .brand__mark { width: auto; height: 34px; border-radius: 0; filter: invert(1); }
-.nav--light .brand .brand__mark { filter: none; }
-.brand__mark--footer { display: block; height: 48px; width: auto; margin-bottom: 24px; filter: invert(1); }
+.brand .brand__mark { width: auto; height: 34px; border-radius: 0; filter: none; }
+.nav:not(.nav--light) .brand .brand__mark { filter: invert(1); }
+.brand__mark--footer { display: block; height: 48px; width: auto; margin-bottom: 24px; filter: none; box-sizing: content-box; padding: 10px 16px; border-radius: 14px; background: #fff; }
 @media (max-width: 640px) { .brand .brand__mark { height: 28px; } }
 
 /* ---------- Generated feature visuals on Solutions (twin, AI catalogue, accessories) ---------- */

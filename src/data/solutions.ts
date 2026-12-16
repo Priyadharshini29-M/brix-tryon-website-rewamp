@@ -9,7 +9,9 @@ export const solutionsPage = {
   hero: {
     pre: 'More sales from', em: 'every visit',
     lede: 'Try-on brings shoppers closer to buying, size recommendation keeps the order, and lead capture brings back the ones who leave. Mix & match and AI catalogue images are live too; the 3D twin is in early access and accessories are next.',
-    scroll: 'Scroll for more',
+    wearing: 'Now showing',
+    drag: 'Drag to turn',
+    sceneLabel: '3D ring of shoppers wearing their try-on looks. It turns by itself; drag to turn it.',
   },
   subnav: { label: 'Solutions', controls: 'Merchant controls', examples: 'Examples' },
 

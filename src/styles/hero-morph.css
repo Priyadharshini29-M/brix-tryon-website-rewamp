@@ -19,7 +19,7 @@
 
 /* intro: brand + h1 */
 .hm__intro { position: absolute; left: var(--gutter); top: 30%; display: grid; gap: 28px; max-width: 30rem; will-change: opacity, transform; }
-.hm__logo { width: clamp(210px, 22vw, 330px); height: auto; filter: invert(1); }
+.hm__logo { width: clamp(210px, 22vw, 330px); height: auto; filter: none; box-sizing: content-box; padding: 3% 5%; border-radius: 18px; background: #fff; }
 .hm__tag { font-family: var(--serif); font-weight: 400; font-size: clamp(1.6rem, 2.5vw, 2.4rem); line-height: 1.1; color: #e9e9ea; }
 .hm__tag em { display: block; font-style: italic; }
 .hm__sub { margin: -12px 0 0; max-width: 26rem; font-size: .95rem; line-height: 1.55; color: #a9a9af; }

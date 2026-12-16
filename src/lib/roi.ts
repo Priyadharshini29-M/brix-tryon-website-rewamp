@@ -33,7 +33,7 @@ export type RoiResult = {
 const pct = (v: number) => Math.max(0, v) / 100
 const nonNeg = (v: number) => (Number.isFinite(v) && v > 0 ? v : 0)
 
-/** Cheapest plan that can cover `creditsNeeded` in a month. Free is limited by its wallet cap. */
+/** Cheapest plan that can cover `creditsNeeded` in a month. A plan with a `walletCap` is skipped once its wallet is full. */
 export function pickPlan(creditsNeeded: number, plans: RoiPlan[]): { plan: RoiPlan; overage: number; cost: number } {
   let best: { plan: RoiPlan; overage: number; cost: number } | null = null
   for (const plan of plans) {

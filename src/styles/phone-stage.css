@@ -91,10 +91,6 @@
 .fw { position: relative; height: 230svh; background: #050505; color: #f2f2f2; }
 .fw__stage { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(12px, 2.4vh, 24px); padding: 80px var(--gutter) 20px; perspective: 1600px; overflow: hidden; }
 .fw__head { position: relative; z-index: 1; display: grid; justify-items: center; gap: 14px; }
-.fw__tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; background: rgba(255,255,255,.1); box-shadow: inset 0 0 0 1px rgba(255,255,255,.12); }
-.fw__tabs button { padding: 8px 18px; border: 0; border-radius: 999px; background: none; color: #b9b9be; font: inherit; font-size: .85rem; cursor: pointer; transition: background .25s, color .25s; }
-.fw__tabs button.is-on { background: #fff; color: #000; }
-.fw__tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .fw__blob { position: absolute; left: 50%; top: 56%; width: min(70vw, 900px); aspect-ratio: 1.25; translate: -50% -50%; background: radial-gradient(closest-side, rgba(255,255,255,.2), rgba(255,255,255,.07) 60%, rgba(255,255,255,0)); filter: blur(10px); border-radius: 46% 54% 42% 58% / 52% 44% 56% 48%; animation: fwBlob 14s ease-in-out infinite alternate; pointer-events: none; }
 @keyframes fwBlob { 50% { border-radius: 58% 42% 55% 45% / 44% 58% 42% 56%; scale: 1.06; } 100% { border-radius: 42% 58% 46% 54% / 56% 42% 58% 44%; scale: .97; } }
 .fw__win {

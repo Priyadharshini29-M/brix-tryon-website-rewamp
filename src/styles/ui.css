@@ -36,7 +36,7 @@
   border: 1px solid var(--line); box-shadow: 0 20px 60px -20px rgba(0,0,0,.8);
   transition: background .5s, color .5s, border-color .5s;
 }
-.nav--light .nav__bar { background: rgba(244,244,241,.72); border-color: rgba(0,0,0,.08); color: #000; }
+.nav--light .nav__bar { background: rgba(244,244,241,.96); border-color: rgba(0,0,0,.08); color: #000; }
 .nav--light .btn--solid { background: #000; color: #fff; border-color: #000; }
 .nav--light .btn--solid::before { background: #fff; }
 .nav--light .btn--solid:hover { color: #000; }

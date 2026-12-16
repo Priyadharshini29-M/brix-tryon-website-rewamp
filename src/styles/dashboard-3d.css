@@ -1,0 +1,82 @@
+/* ---------------- The 3D stage of the dashboard story (sections/FloatWindow.tsx, components/AppProps.tsx) ----------------
+   .fw__world turns to a new side for every step, .fw__sway keeps it breathing, .fw__dev is the thick screen, .fx the pieces around it.
+   --mx / --my: mouse, -1…1; --k: what is left of the first tilt while the section scrolls in (dashboard.css) */
+.fw { background: radial-gradient(80% 60% at 50% 100%, #1d1d21, transparent 70%), #050506; }
+.fw__stage { --mx: 0; --my: 0; --side: -1; perspective: 1700px; perspective-origin: 50% 42%; }
+.fw__stage[data-step='1'], .fw__stage[data-step='3'] { --side: 1; }
+.fw__light { position: absolute; left: 50%; top: 0; width: 96vw; height: 100%; translate: -50% 0; pointer-events: none;
+  background: radial-gradient(38% 78% at 50% 0, rgba(255,255,255,.13), transparent), radial-gradient(46% 9% at 50% 91%, rgba(255,255,255,.2), transparent); transition: transform 1.4s var(--ease); transform: translateX(calc(var(--side) * -5vw)); }
+.fw__world, .fw__sway, .fw__dev, .fx { transform-style: preserve-3d; }
+.fw__world { position: relative; flex: none; width: 100%; height: min(60vh, 780px); transition: transform .6s var(--ease);
+  transform: translateY(calc(var(--k) * 10vh)) rotateX(calc(3deg - var(--my) * 3deg + var(--k) * 34deg)) rotateY(calc(var(--mx) * 6deg)) scale(calc(.82 + var(--settle) * .18)); }
+.fw__sway { position: absolute; inset: 0; animation: fw-sway 9s ease-in-out infinite alternate; }
+@keyframes fw-sway { from { transform: rotateY(-2deg) translateY(-5px); } to { transform: rotateY(2deg) rotateX(1.2deg) translateY(6px); } }
+/* the ring: every screen stands on its own place of a circle; the ring turns so the open one faces the visitor */
+.fw__ring { --gap: 58deg; --r: 1500px; position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.3s cubic-bezier(.3,.9,.25,1), translate 1.3s cubic-bezier(.3,.9,.25,1); translate: calc(var(--side) * -8%) 0;
+  transform: translateZ(calc(var(--r) * -1)) rotateY(calc(var(--s) * var(--gap) * -1)); }
+.fw__dev { position: absolute; top: 0; bottom: 0; left: 50%; width: 64%; margin-left: -32%; transform-style: preserve-3d; transition: filter 1s, opacity 1s;
+  transform: rotateY(calc(var(--i) * var(--gap))) translateZ(var(--r)); }
+.fw__dev:not(.is-on) { filter: brightness(.3); opacity: .3; pointer-events: none; }
+.fw__win { position: absolute; inset: 0; width: auto; height: auto; border: 9px solid #0c0c0e; border-radius: 24px; transform: none; box-shadow: 0 0 0 1px #4b4b52, inset 0 0 0 1px #2c2c31; }
+.fw__slab { position: absolute; inset: 0; border-radius: 24px; background: #26262b; box-shadow: 0 0 0 1px #39393f; transform: translateZ(calc(var(--i) * -4px)); }
+.fw__slab:nth-child(7) { box-shadow: 0 0 0 1px #55555c, 0 70px 90px 10px rgba(0,0,0,.75); }
+@media (min-width: 1200px) { .fw__view { --u: max(1px, 100vw / 1600); } }
+
+@media (min-width: 900px) { .fw__foot { margin-top: 18px; } }
+
+/* the pieces stand beside the window, in front of it */
+.fx { position: absolute; top: 0; bottom: 0; width: 25%; pointer-events: none; }
+.fx[data-side='left'] { left: 0; } .fx[data-side='right'] { right: 0; }
+.fx > * { transform-style: preserve-3d; }
+
+/* 1. cards that flip */
+.fx-card { position: absolute; width: 39%; aspect-ratio: .78; transform: translateZ(calc(60px + var(--i) * 26px)); }
+.fx-card:nth-child(1) { left: 5%; top: 1%; } .fx-card:nth-child(2) { left: 49%; top: 8%; } .fx-card:nth-child(3) { left: 4%; top: 47%; } .fx-card:nth-child(4) { left: 48%; top: 53%; }
+.fx-flip { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform 1.1s cubic-bezier(.4,1.3,.5,1); transform: rotateY(-14deg); } .fx-flip.is-on { transform: rotateY(166deg); }
+.fx-face { position: absolute; inset: 0; border: 5px solid #fff; border-radius: 18px; background: #fff; overflow: hidden; backface-visibility: hidden; box-shadow: 0 34px 50px -22px rgba(0,0,0,.85); } .fx-face--back { transform: rotateY(180deg); } .fx-flip.is-on .fx-face--back { rotate: 0 1 0 28deg; }
+.fx-face img { width: 100%; height: 100%; border-radius: 13px; object-fit: cover; object-position: 50% 22%; }
+.fx-face em { position: absolute; left: 10px; bottom: 10px; padding: 5px 12px; border-radius: 99px; background: rgba(255,255,255,.94); color: #111; font-size: .76rem; font-style: normal; font-weight: 600; white-space: nowrap; } .fx-face--back em { background: #15803d; color: #fff; }
+
+/* 2. the shopper and the solid button */
+.fx-who { position: absolute; left: 12%; right: 0; top: -9%; bottom: 2%; transform: translateZ(70px); }
+.fx-who img { position: absolute; left: 50%; bottom: 0; height: 100%; width: auto; max-width: none; translate: -50% 0; transition: clip-path 1.4s cubic-bezier(.5,0,.3,1); clip-path: inset(0); } .fx-who img:last-of-type { clip-path: inset(0 0 100% 0); } .fx-who.is-worn img:last-of-type { clip-path: inset(0); } .fx-who.is-worn img:first-of-type { clip-path: inset(100% 0 0 0); }
+.fx-who u { position: absolute; left: 18%; right: 18%; top: 0; height: 3px; border-radius: 3px; background: #fff; box-shadow: 0 0 22px 5px rgba(255,255,255,.75); opacity: 0; } .fx-who.is-worn u { animation: fx-scan 1.4s cubic-bezier(.5,0,.3,1); } @keyframes fx-scan { 0% { top: 0; opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+.fx-who > i { position: absolute; left: 14%; right: 14%; bottom: -2%; height: 9%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.34), transparent); }
+.fx-key { position: absolute; left: -12%; bottom: 10%; width: 84%; height: 92px; transform: translateZ(190px) rotateX(12deg) rotateY(-16deg); }
+.fx-key > i { position: absolute; inset: 0; border-radius: 26px; background: color-mix(in srgb, var(--btn), #000 42%); transform: translateZ(calc(var(--i) * -4px)); transition: background .5s; } .fx-key > i:first-child { background: none; }
+.fx-key > i:last-of-type { box-shadow: 0 40px 50px -8px rgba(0,0,0,.7); }
+.fx-key > span { position: absolute; inset: 0; display: grid; place-content: center; border-radius: 26px; background: linear-gradient(rgba(255,255,255,.26), transparent 46%), var(--btn); color: #fff; text-align: center; box-shadow: inset 0 1.5px rgba(255,255,255,.5); transition: background .5s; } .fx-key strong { font-size: 1.35rem; font-weight: 650; white-space: nowrap; } .fx-key small { font-size: .82rem; opacity: .9; white-space: nowrap; }
+
+/* 3. columns on a turned floor. --g grows them, --h is their share */
+.fx-floor { position: absolute; left: 10%; right: 8%; top: 0; bottom: 10%; transform: translateZ(60px) rotateX(-20deg) rotateY(-24deg); }
+.fx-floor::after { content: ''; position: absolute; left: -14%; right: -14%; bottom: -130px; height: 260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255,255,255,.22), rgba(255,255,255,.05) 70%, transparent); transform: rotateX(90deg); }
+.fx-col { opacity: clamp(0, calc((var(--g) - .15) * 4), 1); --g: 1; --d: 78px; position: absolute; bottom: 0; left: calc(var(--i) * 34%); width: var(--d); height: calc(var(--h) * .68%); transform-style: preserve-3d; }
+.fx-col i { position: absolute; transform-origin: 50% 100%; }
+.fx-col__front, .fx-col__side { left: 0; bottom: 0; width: 100%; height: 100%; } .fx-col__front { background: linear-gradient(#5b8def, #1d4ed8 70%, #163a9e); transform: translateZ(calc(var(--d) / 2)) scaleY(var(--g)); }
+.fx-col__side { background: linear-gradient(#1e46b8, #122c78); transform: rotateY(90deg) translateZ(calc(var(--d) / 2)) scaleY(var(--g)); }
+.fx-col .fx-col__top { left: 0; bottom: calc(100% * var(--g)); width: var(--d); height: var(--d); margin-bottom: calc(var(--d) / -2); background: linear-gradient(135deg, #bcd2ff, #86acf8); transform-origin: 50% 50%; transform: rotateX(90deg); }
+.fx-col:nth-child(3) .fx-col__front { background: linear-gradient(#3ecb75, #15803d 70%, #0d5a2a); } .fx-col:nth-child(3) .fx-col__side { background: linear-gradient(#13733a, #0a4521); } .fx-col:nth-child(3) .fx-col__top { background: linear-gradient(135deg, #bff3d1, #79dc9d); }
+.fx-col p { position: absolute; left: 50%; bottom: calc(100% * var(--g) + 46px); display: grid; justify-items: center; color: #d5d5d9; font-size: .84rem; white-space: nowrap; transform: translateX(-50%) rotateY(24deg) rotateX(14deg); } .fx-col b { color: #fff; font-size: 2.3rem; font-weight: 600; line-height: 1.1; letter-spacing: -.03em; }
+
+/* 4. the phone */
+.fx-phone { position: absolute; left: 50%; top: 1%; bottom: -5%; aspect-ratio: .5; margin-left: 2%; translate: -50% 0; transform: translateZ(120px) rotateY(-24deg) rotateX(3deg); }
+.fx-phone > i { position: absolute; inset: 0; border-radius: 40px; background: #3a3a40; box-shadow: 0 0 0 1px #5d5d65; transform: translateZ(calc(var(--i) * -4px)); } .fx-phone > i:last-of-type { box-shadow: 0 0 0 1px #77777f, 0 60px 70px rgba(0,0,0,.7); }
+.fx-phone__screen { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 10px; padding: 10px 12px 14px; border: 8px solid #0a0a0b; border-radius: 40px; background: linear-gradient(#fff 0 66px, #efeae4 66px); color: #111; overflow: hidden; }
+.fx-phone header { display: grid; justify-items: center; padding: 12px 0 14px; } .fx-phone header b { font-size: .98rem; font-weight: 600; } .fx-phone header small { color: #6b6b70; font-size: .7rem; }
+.fx-msg { display: grid; gap: 8px; width: 88%; padding: 7px; border-radius: 5px 16px 16px; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.1); } .fx-msg img { width: 100%; height: auto; aspect-ratio: .94; border-radius: 11px; object-fit: cover; object-position: 50% 12%; } .fx-msg p { padding: 0 5px; font-size: .84rem; line-height: 1.4; } .fx-msg strong { padding: 9px; border-radius: 10px; background: #15803d; color: #fff; font-size: .84rem; font-weight: 600; text-align: center; }
+.fx-reply { align-self: flex-end; padding: 9px 13px; border-radius: 16px 5px 16px 16px; background: #d9fdd3; font-size: .84rem; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.fx-fly { position: absolute; left: 50%; top: 24%; width: 130px; height: auto; margin-left: -65px; aspect-ratio: .74; border: 4px solid #fff; border-radius: 14px; object-fit: cover; object-position: 50% 18%; opacity: 0; box-shadow: 0 30px 40px -18px rgba(0,0,0,.8); }
+
+/* phones and tablets: the window lies almost flat, the pieces stand in front of its lower edge */
+@media (max-width: 899px) {
+  .fw__stage { --side: 0 !important; perspective: 1100px; }
+  .fw__world { height: auto; transform: none; } .fw__sway { position: relative; inset: auto; } .fw__ring { position: relative; inset: auto; transform: none; translate: none; transition: none; }
+  .fw__dev { position: relative; left: auto; width: 100%; margin: 0; transform: rotateX(5deg); } .fw__dev:not(.is-on) { display: none; }
+  .fw--still .fw__win { position: relative; border-width: 6px; } .fw--still .fw__view { height: clamp(380px, 56svh, 560px); }
+  .fx[data-side] { position: relative; left: auto; right: auto; width: min(100%, 460px); height: 300px; margin: -64px auto 0; }
+  .fx-card { width: 24%; } .fx-card:nth-child(n) { top: calc(8% + var(--i) * 5%); left: calc(var(--i) * 25.3%); } .fx-face { border-width: 4px; border-radius: 13px; } .fx-face img { border-radius: 9px; } .fx-face em { left: 5px; bottom: 6px; padding: 3px 7px; font-size: .62rem; }
+  .fx-who { left: 46%; top: 0; } .fx-key { left: 0; bottom: 16%; width: 62%; height: 76px; transform: translateZ(90px) rotateX(10deg) rotateY(14deg); } .fx-key strong { font-size: 1.05rem; } .fx-key small { font-size: .68rem; }
+  .fx-floor { left: 14%; right: 12%; top: 16%; bottom: 15%; } .fx-col { --d: 54px; height: calc(var(--h) * .5%); } .fx-col p { font-size: .76rem; bottom: calc(100% * var(--g) + 32px); } .fx-col b { font-size: 1.6rem; }
+  .fx-phone { top: 0; bottom: auto; height: 460px; margin-left: 0; } .fx--leads.fx { height: 440px; }
+}
+@media (prefers-reduced-motion: reduce) { .fw__world, .fw__sway { height: auto; transform: none; animation: none; transition: none; } .fw__sway, .fw__dev, .fw__win { position: relative; inset: auto; } .fw__ring { position: relative; inset: auto; transform: none; translate: none; transition: none; } .fw__dev { left: auto; width: 100%; margin: 0; transform: none; transition: none; } .fw__dev:not(.is-on) { display: none; } .fw__slab, .fx { display: none; } }

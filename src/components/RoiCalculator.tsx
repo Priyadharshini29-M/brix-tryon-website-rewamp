@@ -199,7 +199,7 @@ export default function RoiCalculator({ onPlan }: { onPlan?: (id: string) => voi
             <p className="h3">{r.plan.name} · {usd(r.monthlyCost, 2)}<small className="muted">{T.out.plan.perMonth}</small></p>
             <p className="muted" style={{ fontSize: 'var(--fs-small)' }}>
               {r.plan.monthly === 0 ? T.out.plan.free : T.out.plan.paid(usd(r.plan.monthly))}
-              {r.overageCredits > 0 ? T.out.plan.extra(r.overageCredits.toLocaleString('en-US'), usd(r.plan.topUp, 3)) : T.out.plan.included}
+              {r.overageCredits > 0 ? T.out.plan.extra(r.overageCredits.toLocaleString('en-US'), usd(r.plan.topUp, 3).replace(/0$/, '')) : T.out.plan.included}
             </p>
           </div>
           <div className="roi__cta"><Button href={SHOPIFY_URL} arrow>{cta.install}</Button><Button variant="ghost" onClick={show}>{cta.demo}</Button></div>

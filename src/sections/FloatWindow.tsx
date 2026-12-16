@@ -1,174 +1,142 @@
 /**
- * Home: the merchant's dashboard in a floating browser window. The window starts tilted in 3D over a soft glowing
- * shape and settles flat as the visitor scrolls. While it turns to the centre every number counts up from 0 and the
- * bars grow (owner, 2026-12-15); then the analytics page scrolls inside the window and its charts fill in.
- * The dashboard is drawn here, not a screenshot, so the numbers are live text. All figures are sample data.
- * Tabs switch between analytics and a short sample of leads (contact details masked).
- * Phones: flat, not pinned, counts once when it comes into view. Reduced motion: final numbers, no movement.
+ * Home: the Brix app in a floating browser window, told as a story in four steps: turn on the products, style the
+ * button, watch the results, bring shoppers back (owner, 2026-12-16; screens in components/AppScreens.tsx).
+ * The four screens stand in a curved 3D ring that turns to the next screen at every step (owner, 2026-12-16); the open
+ * one faces the visitor, big and straight. The ring starts tilted and settles as the visitor scrolls; then the story plays by itself. The bar under
+ * each step fills while it plays; a click on a step jumps there. It only runs while the window is in sight.
+ * Phones: flat and not pinned. Reduced motion: the finished screens, changed by hand.
  */
-import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { gsap, ScrollTrigger } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/scene'
 import { useNarrow } from '../lib/useNarrow'
-import { lookBySlug } from '../data/content'
+import { SCREENS, scripts } from '../components/AppScreens'
+import { PROPS } from '../components/AppProps'
 import { dashboard as D } from '../data/home'
 
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
-const seg = (p: number, a: number, b: number) => clamp01((p - a) / (b - a))
-const easeOut = (t: number) => 1 - Math.pow(1 - t, 3)
+const easeOut = (t: number) => 1 - Math.pow(1 - clamp01(t), 3)
 
-const format = (n: number, dec = 0) => n.toLocaleString('en-IN', { minimumFractionDigits: dec, maximumFractionDigits: dec })
-/** A number that counts. `late`: it sits in the lower half of the page and counts when that half scrolls in. */
-const Num = ({ n, pre = '', suf = '', late }: { n: number; pre?: string; suf?: string; late?: boolean }) => {
-  const dec = Number.isInteger(n) ? 0 : 1
-  return <span className="db__num" data-n={n} data-dec={dec} data-pre={pre} data-suf={suf} data-late={late || undefined}>{pre}{format(n, dec)}{suf}</span>
-}
-const w = (pct: number) => ({ ['--w']: pct / 100 }) as CSSProperties
-
-function Analytics() {
-  const a = D.analytics
-  const top = Math.max(...a.days)
-  return (
-    <div className="db">
-      <div className="db__plan"><b>{a.plan}</b><span className="db__bar"><i style={w((a.used / a.quota) * 100)} /></span><p><Num n={a.used} /> / {a.quota} {a.usedUnit}</p></div>
-      <div className="db__cards">
-        {a.stats.map((s) => <div key={s.k} className="db__card"><p>{s.k}</p><strong><Num n={s.n} /></strong><small>{s.d}</small></div>)}
-      </div>
-      <div className="db__cards">
-        {a.rates.map((s) => <div key={s.k} className="db__card db__card--s"><p>{s.k}</p><strong><Num n={s.n} suf={s.suf} /></strong><small>{s.rev ? <><Num n={s.rev} pre="₹" /> {s.d}</> : s.d}</small></div>)}
-      </div>
-      <div className="db__split">
-        <div className="db__card">
-          <h3>{a.daysTitle}<small>{a.daysNote}</small></h3>
-          <div className="db__days">{a.days.map((n, i) => <span key={i}><Num n={n} late /><i style={w((n / top) * 100)} /></span>)}</div>
-        </div>
-        <div className="db__card">
-          <h3>{a.funnelTitle}</h3>
-          {a.funnel.map((f) => (
-            <div key={f.k} className="db__step"><p>{f.k}<b><Num n={f.n} late /></b><small><Num n={f.pct} suf="%" late /></small></p><span className="db__bar db__bar--late"><i style={w(f.pct)} /></span></div>
-          ))}
-        </div>
-      </div>
-    </div>
-  )
-}
-
-function Leads() {
-  const l = D.leads
-  return (
-    <div className="db db--leads">
-      <div className="db__sum">
-        <p>{l.totalLabel}</p>
-        <strong><Num n={l.total} /></strong>
-        <ul>{l.stats.map((s) => <li key={s.k}><span>{s.k}</span><b><Num n={s.n} /></b><span className="db__bar"><i style={w((s.n / l.total) * 100)} /></span></li>)}</ul>
-      </div>
-      <div className="db__people">
-        {l.people.map((p, i) => (
-          <article key={p.name} style={{ ['--d']: `${0.15 + i * 0.14}s` } as CSSProperties}>
-            <div className="db__look"><img src={lookBySlug(p.look).tryon} alt="" width={424} height={632} loading="lazy" /><span className={`db__tag ${p.hot ? 'is-hot' : ''}`}>{p.status}</span></div>
-            <h3>{p.name}</h3>
-            <p>{p.contact}</p>
-            <dl><div><dt>{l.tried}</dt><dd>{lookBySlug(p.look).title}</dd></div><div><dt>{l.sent}</dt><dd>{p.to}</dd></div></dl>
-          </article>
-        ))}
-      </div>
-    </div>
-  )
-}
+/** layers that give the window its thickness */
+const SLAB = [1, 2, 3, 4, 5, 6, 7]
 
 export default function FloatWindow() {
   const root = useRef<HTMLElement>(null)
+  const world = useRef<HTMLDivElement>(null)
   const view = useRef<HTMLDivElement>(null)
-  const count = useRef({ c: 1, l: 1, toC: 1, toL: 1 }) // shown and wanted progress of the early and late numbers
-  const [tab, setTab] = useState(0)
-
-  /** writes the current progress into the numbers and bars */
-  const paint = () => {
-    const el = root.current, { c, l } = count.current
-    if (!el) return
-    el.style.setProperty('--c', c.toFixed(4))
-    el.style.setProperty('--cl', l.toFixed(4))
-    el.querySelectorAll<HTMLElement>('[data-n]').forEach((e) => {
-      const { n, dec, pre, suf, late } = e.dataset
-      const t = pre + format(Number(n) * (late ? l : c), Number(dec)) + suf
-      if (e.textContent !== t) e.textContent = t
-    })
-  }
-  const aim = (c: number, l: number, duration = 0.5) => {
-    const s = count.current
-    if (s.toC === c && s.toL === l) return
-    s.toC = c; s.toL = l
-    gsap.to(s, { c, l, duration, ease: 'power2.out', overwrite: true, onUpdate: paint })
-  }
-
+  const ap = useRef<HTMLDivElement>(null)
+  const hand = useRef<HTMLSpanElement>(null)
+  const toast = useRef<HTMLDivElement>(null)
+  const fx = useRef<HTMLDivElement>(null)
+  const story = useRef<gsap.core.Timeline | null>(null)
+  const seen = useRef(false)
+  const [step, setStep] = useState(0)
+  const [round, setRound] = useState(0) // a click on the open step plays it again
+  const [paused, setPaused] = useState(false)
+  const hold = useRef(false)
   const narrow = useNarrow()
+
+  const run = () => { const tl = story.current; if (tl) tl.paused(!seen.current || hold.current) }
+
+  // the window settles from its tilt
   useLayoutEffect(() => {
-    const el = root.current, v = view.current
-    if (!el || !v) return
-    if (prefersReducedMotion()) { el.classList.add('fw--still'); return }
-    const s = count.current
-    Object.assign(s, { c: 0, l: 0, toC: 0, toL: 0 })
-    paint()
-    if (narrow) {
+    const el = root.current
+    if (!el) return
+    if (narrow || prefersReducedMotion()) {
       el.classList.add('fw--still')
-      const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { aim(1, 1, 1.8); io.disconnect() } }, { threshold: 0.3 })
-      io.observe(v)
-      return () => { io.disconnect(); gsap.killTweensOf(s); el.classList.remove('fw--still') }
+      return () => el.classList.remove('fw--still')
     }
-    // on tall screens the charts are in sight from the start, so they count together with the rest
-    let lateFrom = 0.5
-    const measure = () => {
-      el.style.setProperty('--over', `${Math.max(0, v.scrollHeight - v.clientHeight)}px`)
-      const charts = v.querySelector<HTMLElement>('.db__split')
-      if (charts) lateFrom = charts.offsetTop < v.clientHeight - 70 ? 0.1 : 0.5
-    }
-    const ro = new ResizeObserver(measure)
-    ro.observe(v)
-    measure()
-    const st = ScrollTrigger.create({
-      trigger: el, start: 'top top', end: 'bottom bottom',
-      onUpdate: ({ progress: p }) => {
-        el.style.setProperty('--settle', easeOut(seg(p, 0, 0.45)).toFixed(3))
-        el.style.setProperty('--pan', seg(p, 0.55, 0.92).toFixed(3))
-        aim(easeOut(seg(p, 0.01, 0.42)), easeOut(seg(p, lateFrom, lateFrom + 0.32)))
-      },
-    })
-    el.style.setProperty('--settle', easeOut(seg(st.progress, 0, 0.45)).toFixed(3))
-    return () => { st.kill(); ro.disconnect(); gsap.killTweensOf(s) }
+    const set = (p: number) => el.style.setProperty('--settle', easeOut(p / 0.7).toFixed(3))
+    const st = ScrollTrigger.create({ trigger: el, start: 'top 35%', end: 'bottom bottom', onUpdate: ({ progress }) => set(progress) })
+    set(st.progress)
+    return () => { st.kill(); el.style.removeProperty('--settle') }
   }, [narrow])
 
-  // a newly opened tab counts up again
-  const first = useRef(true)
-  useLayoutEffect(() => {
-    if (first.current) { first.current = false; return }
-    const v = view.current
-    if (v) root.current?.style.setProperty('--over', `${Math.max(0, v.scrollHeight - v.clientHeight)}px`)
-    if (innerWidth < 900) ScrollTrigger.refresh() // the tabs differ in height there, which moves everything below
-    if (prefersReducedMotion()) return
-    const s = count.current, { toC, toL } = s
-    Object.assign(s, { c: 0, l: 0, toC: -1 })
-    paint()
-    aim(toC, toL, 1.2)
-  }, [tab])
+  useEffect(() => {
+    const v = world.current
+    if (!v) return
+    const io = new IntersectionObserver(([e]) => { seen.current = e.isIntersecting; run() }, { threshold: 0.45 })
+    io.observe(v)
+    return () => io.disconnect()
+  }, [])
 
-  const s = D.shots[tab]
+  // one step of the story
+  useLayoutEffect(() => {
+    const el = root.current, a = ap.current, v = view.current, h = hand.current, t = toast.current, f = fx.current
+    if (!el || !a || !v || !h || !t || !f || prefersReducedMotion()) return
+    const nums = [...a.querySelectorAll<HTMLElement>('[data-n]'), ...f.querySelectorAll<HTMLElement>('[data-n]')]
+    const count = (c: number, l: number) => {
+      a.style.setProperty('--c', c.toFixed(4))
+      a.style.setProperty('--cl', l.toFixed(4))
+      nums.forEach((e) => {
+        const { n, pre, suf, late } = e.dataset, s = pre + Math.round(Number(n) * (late ? l : c)).toLocaleString('en-IN') + suf
+        if (e.textContent !== s) e.textContent = s
+      })
+    }
+    t.classList.remove('is-on')
+    gsap.set(h, { x: v.clientWidth * 0.5, y: v.clientHeight * 0.8, opacity: 0, scale: 1 })
+    el.style.setProperty('--p', '0')
+    const tl = gsap.timeline({ paused: true, onUpdate: () => el.style.setProperty('--p', tl.progress().toFixed(4)) })
+    gsap.set(a, { y: 0 })
+    tl.to({}, { duration: 0.9 }) // the ring turns to this screen
+    const scope = gsap.context(() => scripts[step]({ ap: a, view: v, hand: h, toast: t, fx: f, count }, tl), f)
+    tl.to(f, { opacity: 0, scale: 0.8, duration: 0.4, ease: 'power2.in' })
+    tl.call(() => setStep((step + 1) % SCREENS.length))
+    story.current = tl
+    run()
+    return () => { tl.kill(); scope.kill(); story.current = null }
+  }, [step, round, narrow])
+
+  const go = (i: number) => { setStep(i); setRound((r) => r + 1) }
+  const toggle = () => { hold.current = !hold.current; setPaused(hold.current); run() }
+  // the stage leans towards the mouse
+  const lean = (e: PointerEvent<HTMLElement>) => {
+    if (e.pointerType !== 'mouse') return
+    e.currentTarget.style.setProperty('--mx', ((e.clientX / innerWidth) * 2 - 1).toFixed(3))
+    e.currentTarget.style.setProperty('--my', ((e.clientY / innerHeight) * 2 - 1).toFixed(3))
+  }
+  const Props = PROPS[step], now = D.steps[step]
   return (
     <section ref={root} className="fw dark-solid" aria-labelledby="fw-h">
-      <div className="fw__stage">
-        <div className="fw__blob" aria-hidden="true" />
+      <div className="fw__stage" data-step={step} onPointerMove={lean}>
+        <div className="fw__light" aria-hidden="true" />
         <div className="fw__head">
           <h2 id="fw-h" className="pt-title">{D.title.pre} <em>{D.title.em}</em></h2>
-          <div className="fw__tabs" role="tablist" aria-label={D.tabsLabel}>
-            {D.shots.map((x, i) => <button key={x.id} id={`fw-t-${x.id}`} type="button" role="tab" aria-selected={tab === i} aria-controls="fw-panel" className={tab === i ? 'is-on' : ''} onClick={() => setTab(i)}>{x.name}</button>)}
+          <div className="fw__steps" role="tablist" aria-label={D.tabsLabel}>
+            {D.steps.map((s, i) => (
+              <button key={s.id} id={`fw-t-${s.id}`} type="button" role="tab" aria-selected={step === i} aria-controls="fw-panel" className={step === i ? 'is-on' : i < step ? 'is-past' : ''} onClick={() => go(i)}>
+                <b><i>{i + 1}</i><span>{s.name}</span></b><small>{s.text}</small><u />
+              </button>
+            ))}
           </div>
+          <p className="fw__now" aria-hidden="true"><b>{now.name}</b>{now.text}</p>
         </div>
+        <div className="fw__world" ref={world}><div className="fw__sway">
+        <div className="fw__ring" style={{ ['--s' as string]: step }}>
+        {SCREENS.map((Card, c) => {
+          const on = c === step, d = D.steps[c]
+          return (
+        <div key={d.id} className={`fw__dev${on ? ' is-on' : ''}`} style={{ ['--i' as string]: c }} aria-hidden={on ? undefined : true}>
+        {SLAB.map((i) => <i key={i} className="fw__slab" aria-hidden="true" style={{ ['--i' as string]: i }} />)}
         <div className="fw__win">
-          <div className="fw__chrome" aria-hidden="true"><i /><i /><i /><span className="mono">{D.url}</span></div>
-          <div className="fw__view" id="fw-panel" role="tabpanel" aria-labelledby={`fw-t-${s.id}`} ref={view}>
-            {s.id === 'tryon' ? <Analytics /> : <Leads />}
+          <div className="fw__chrome"><i /><i /><i /><span className="mono" aria-hidden="true">{D.url}</span>
+            <button type="button" className="fw__pause" tabIndex={on ? 0 : -1} aria-label={paused ? D.play : D.pause} onClick={toggle}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused ? 'M5 3l8 5-8 5z' : 'M4 3h3v10H4zM9 3h3v10H9z'} /></svg></button>
+          </div>
+          <div className="fw__view" id={on ? 'fw-panel' : undefined} role={on ? 'tabpanel' : undefined} aria-label={on ? `${d.name}. ${d.text}` : undefined} ref={on ? view : undefined}>
+            <div className={`ap ap--${d.id}`} ref={on ? ap : undefined} key={on ? `${c}-${round}` : `rest${c}`} aria-hidden="true">
+              <Card />
+              {on && <span className="ap-hand" ref={hand}><svg viewBox="0 0 24 24"><path d="M5 2.5l14.5 9.2-6.4 1.3-3.2 6z" /></svg></span>}
+            </div>
+            {on && <div className="ap-toast" ref={toast} aria-hidden="true"><b>{D.leads.toast[0]}</b>{D.leads.toast[1]}</div>}
           </div>
         </div>
+        </div>
+          )
+        })}
+        </div>
+        <div className={`fx fx--${now.id}`} data-side={step % 2 ? 'right' : 'left'} ref={fx} key={`fx${step}-${round}`} aria-hidden="true"><Props /></div>
+        </div></div>
         <div className="fw__foot">
           <p className="fw__note mono">{D.note}</p>
           <Link className="fw__roi link-arrow" to="/pricing#roi">{D.roiLink}</Link>

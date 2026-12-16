@@ -60,42 +60,89 @@ export const fitLines = [
   { y: 50, k: 'Hips', v: '100 cm' },
 ]
 
-/** Dashboard in a floating window (FloatWindow). All figures and people are sample data (spec §8.4). */
+/**
+ * The Brix app in a floating window (FloatWindow, screens in components/AppScreens.tsx), told as the merchant's story.
+ * The screens follow the real app; every figure, shopper and collection is sample data (spec §8.4).
+ * The figures add up: 28 try-ons (8 ethnic at 3 credits, 20 Western at 2) use 64 of 150 credits; 18 left a contact, 6 bought.
+ */
 export const dashboard = {
-  title: { pre: 'Every try-on and lead,', em: 'in one dashboard' },
-  tabsLabel: 'Dashboard',
+  title: { pre: 'From switched on to sold,', em: 'in one dashboard' },
+  tabsLabel: 'How a store runs Brix',
   url: 'admin.shopify.com/apps/brix-tryon',
-  note: 'Sample dashboard · Brix Try-On admin',
+  note: 'Sample data · Brix Try-On admin',
   roiLink: 'Estimate what Brix would return for your store →',
-  shots: [{ id: 'tryon', name: 'Try-on analytics' }, { id: 'leads', name: 'Leads' }],
-  analytics: {
-    plan: 'Growth plan', used: 128, quota: 150, usedUnit: 'try-ons',
+  pause: 'Pause the tour', play: 'Play the tour',
+  steps: [
+    { id: 'products', name: 'Turn on your products', text: 'One click puts try-on on every collection.' },
+    { id: 'button', name: 'Make the button yours', text: 'Pick the words and colour, and see it live.' },
+    { id: 'results', name: 'Watch the results', text: 'See who tries on, adds to cart and buys.' },
+    { id: 'leads', name: 'Bring shoppers back', text: 'Send their look to the ones who left.' },
+  ],
+  products: {
+    title: 'Products', text: 'Switch try-on on for what you’d like shoppers to try. Everything is set up automatically.',
+    actions: ['View store', 'Sync products'], all: 'Turn on everything',
+    views: ['By collection', 'By product', 'By page'], search: 'Search collections',
+    filters: { all: 'All', on: 'On', link: 'Link only', off: 'Off' },
+    cols: ['Collection', 'Status', 'Products', 'Actions', 'Try-on'],
+    view: 'View products', row: ['Copy link', 'Preview', 'Edit'],
+    store: 'yourstore.com/collections/',
+    list: [['Party Dresses', 'partywear', 24], ['Jumpsuits', 'jumpsuit', 12], ['Kurta Sets', 'kurta-set', 31], ['Pleated Skirts', 'skirt', 16], ['Suits', 'suit', 20], ['Bridal Gowns', 'bridal-gown', 9], ['Shararas', 'sharara', 14], ['Hoodies', 'hoodie', 18], ['Cargo Pants', 'cargo-pants', 11]] as [string, string, number][],
+  },
+  button: {
+    title: 'Try-on settings', text: 'How the button looks, who sees it, and how you collect leads.',
+    saved: 'Everything is saved', unsaved: 'Unsaved changes', discard: 'Discard', save: 'Save',
+    tabs: ['Button', 'Who sees it', 'Lead capture'],
+    where: 'Where shoppers try on', rules: 'Rules', on: 'On',
+    spots: [['Product page', 'Button under Add to cart'], ['Collection page', 'Badge top right'], ['Try-on window', 'WhatsApp share, Save image']],
+    sub: ['Button style', 'Where it sits', 'Animation', 'Advanced'],
+    limits: [['Try-on limit', '3 per shopper'], ['Try-on reminder', 'Scrolls down']],
+    page: 'Product page', pageText: 'The try-on button on your product pages. Every change shows in the preview instantly.',
+    parts: [['Words', 'What the button says to shoppers.'], ['Colors', 'Match the button to your brand.'], ['Shape & size', 'Corner style and how big the button is.'], ['Icon', 'A small picture next to the button text.'], ['Position', 'How the button sits within its row.'], ['Hover', 'What happens when a shopper points at it.']],
+    before: 'Try On This Look', after: 'Check how it fits you',
+    colours: ['#101010', '#1d4ed8', '#b4693f', '#15803d', '#7a1f36'], pick: 2,
+    preview: 'Live preview', devices: ['Desktop', 'Mobile'],
+    url: 'yourstore.com/products/kurta-set', store: 'Your Store', look: 'kurta-set', product: 'Marigold Kurta Set', price: '₹2,499', cart: 'Add to cart', buy: 'Buy it now', sub2: 'See it on yourself before you buy',
+  },
+  results: {
+    title: 'Welcome back', text: 'Here’s how shoppers are using try-on.', live: 'Live on store',
+    credits: { t: 'Credits', tag: 'On track', left: 86, of: 150, text: 'left · Growth plan, 50 a month + 100 bought' },
+    top: { t: 'Top up instantly', n: '+100', d: 'credits', btn: 'Add 100 credits' },
+    pro: { t: 'Pro: 170 credits a month for $29', d: 'Plus automatic lead delivery and abandoned-shopper links.', btn: 'Upgrade to Pro →' },
+    perf: 'Performance', range: 'Last 30 days',
     stats: [
-      { k: 'Total try-ons', n: 128, d: '+12% vs. previous period' },
-      { k: 'Shoppers who tried on', n: 52, d: '+9% vs. previous period' },
-      { k: 'Looks shared', n: 12, d: 'WhatsApp, saved images' },
-      { k: 'Garments tried', n: 18, d: 'of 24 enabled' },
+      { k: 'Try-ons', n: 28, d: '▲ 12% vs previous', bars: [3, 4, 3, 5, 6, 4, 7, 6, 8, 9] },
+      { k: 'Try-on rate', n: 14, suf: '%', d: 'of 200 product views', bars: [4, 4, 5, 4, 6, 5, 6, 7, 7, 8] },
+      { k: 'Added to cart after try-on', n: 36, suf: '%', d: '10 of 28 try-ons', bars: [2, 3, 3, 4, 3, 5, 6, 5, 7, 8] },
+      { k: 'Sales after try-on', n: 14390, pre: '₹', d: '6 orders', bars: [1, 2, 2, 3, 3, 4, 4, 6, 6, 9] },
+    ] as { k: string; n: number; pre?: string; suf?: string; d: string; bars: number[] }[],
+    growth: 'Growth features',
+    feats: [
+      { t: 'Lead capture', n: 18, d: 'contacts collected', box: '12 of these shoppers haven’t bought yet. Send them their look.', btn: 'View leads' },
+      { t: 'Warm-traffic targeting', n: 9, d: 'credits saved on casual browsers', box: 'Only shoppers who stay and engage see try-on.', btn: 'Edit activation rules' },
+      { t: 'Auto follow-up', n: 12, d: 'leads ready for a message', box: 'On Pro, new leads go to WhatsApp, Klaviyo or Brevo instantly.', btn: 'Connect an app' },
     ],
-    rates: [
-      { k: 'Add to carts after try-on', n: 52, d: 'items added to cart' },
-      { k: 'Garment acceptance', n: 64.1, suf: '%', d: 'try-ons shoppers liked' },
-      { k: 'Try-ons per add to cart', n: 2.5, d: 'on average' },
-      { k: 'Orders from try-on', n: 34, rev: 81566, d: 'revenue' },
-    ] as { k: string; n: number; d: string; suf?: string; rev?: number }[],
-    daysTitle: 'Try-ons per day', daysNote: 'Last 14 days',
-    days: [3, 5, 4, 6, 9, 12, 8, 7, 10, 6, 5, 9, 11, 14],
-    funnelTitle: 'From try-on to order',
-    funnel: [{ k: 'Try-ons', n: 128, pct: 100 }, { k: 'Liked', n: 82, pct: 64 }, { k: 'Added to cart', n: 52, pct: 41 }, { k: 'Orders', n: 34, pct: 27 }],
+    on: 'On', funnelTitle: 'Try-on funnel', funnelNote: 'Where shoppers drop off',
+    funnel: [['Viewed a try-on product', 200, 100, ''], ['Opened try-on', 45, 45, '23% of viewers'], ['Uploaded a photo', 28, 28, '62% of openers'], ['Added to cart', 10, 10, '36% of try-ons'], ['Purchased', 6, 6, '60% of carts']] as [string, number, number, string][],
+    daysTitle: 'Try-ons per day', daysNote: 'Last 14 days', days: [1, 1, 2, 1, 2, 3, 2, 1, 2, 2, 1, 3, 3, 4],
   },
   leads: {
-    totalLabel: 'Total leads', total: 15,
-    stats: [{ k: 'Confirmed', n: 9 }, { k: 'Added to cart or bought', n: 5 }, { k: 'Sent to your tools', n: 9 }],
-    tried: 'Tried on', sent: 'Sent to',
-    people: [
-      { name: 'Anita S.', contact: '+91 98••• ••210', look: 'kurta-set', status: 'Confirmed', to: 'Shopify', hot: true },
-      { name: 'Arjun P.', contact: 'ar•••@gmail.com', look: 'suit', status: 'Code sent', to: '—', hot: false },
-      { name: 'Meera N.', contact: '+91 90••• ••122', look: 'partywear', status: 'Confirmed', to: 'Klaviyo', hot: true },
-    ],
+    title: 'Customers', text: 'Every shopper who used try-on, and what they did next.', range: 'Last 30 days', export: 'Export 18 leads (CSV)',
+    doTitle: 'What you can do with your shopper data',
+    ways: [['Copy', 'Copy shopper emails one by one into your own tools.', 'Included'], ['Export', 'Download every lead with email, WhatsApp number and product tried.', 'Included'], ['Automate', 'Send new leads to WhatsApp, Klaviyo or Brevo instantly.', 'Pro']],
+    connect: 'Connect WhatsApp', connected: 'WhatsApp connected ✓',
+    stats: [{ k: 'Shoppers who tried on', n: 22, d: '28 try-ons in total' }, { k: 'Leads captured', n: 18, d: '14 emails · 12 WhatsApp' }, { k: 'Bought after try-on', n: 6, d: '27% of try-on shoppers' }, { k: 'Revenue from try-on', n: 14390, pre: '₹', d: '6 orders' }] as { k: string; n: number; pre?: string; d: string }[],
+    db: 'Shopper database', filters: ['All · 18', 'Bought · 6', 'Didn’t buy · 12'],
+    cols: ['Shopper', 'Contact', 'Tried on', 'Status', 'Last seen', 'Follow-up'],
+    no: 'Didn’t buy', yes: 'Bought', wait: 'In export', sent: 'Look sent ✓',
+    people: [['Anita S.', '+91 98••• ••210', 'kurta-set', 0, '2h ago'], ['Arjun P.', 'ar•••@gmail.com', 'suit', 1, '5h ago'], ['Meera N.', '+91 90••• ••122', 'partywear', 0, '1d ago'], ['Divya R.', 'di•••@gmail.com', 'jumpsuit', 0, '1d ago'], ['Kiran V.', '+91 97••• ••845', 'sherwani', 1, '2d ago'], ['Sara K.', '+91 99••• ••301', 'skirt', 0, '3d ago'], ['Rahul M.', 'ra•••@gmail.com', 'hoodie', 0, '4d ago']] as [string, string, string, 0 | 1, string][],
+    toast: ['12 looks sent on WhatsApp', 'Each with the shopper’s own try-on photo and a link to the product.'],
+  },
+  /** the 3D pieces around the window (components/AppProps.tsx); columns: label, number, height in % */
+  fx: {
+    cards: ['partywear', 'jumpsuit', 'sharara', 'suit'], off: 'Product photo', on: 'Try-on live',
+    columns: [['Try-ons', 28, 100], ['Added to cart', 10, 46], ['Orders', 6, 28]] as [string, number, number][],
+    flying: ['partywear', 'jumpsuit', 'skirt', 'hoodie'],
+    chat: { look: 'kurta-set', store: 'Your Store', state: 'WhatsApp business chat', text: 'Hi Anita, your Kurta Set look is saved. Want another look?', open: 'See it on you', reply: 'Love it! Ordering now' },
   },
 }
 

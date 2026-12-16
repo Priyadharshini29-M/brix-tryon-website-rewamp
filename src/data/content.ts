@@ -75,11 +75,11 @@ export const steps = [
 export const faq: { q: string; a: string }[] = [
   { q: 'How does Brix-Tryon work?', a: 'Shoppers click Try On This Look on your product page, accept the privacy notice and upload or take a photo. Brix-Tryon generates a photo of them wearing the product. They enter an email and phone number to unlock the full-size result, then add to cart, buy now, save the image or share it on WhatsApp.' },
   { q: 'Do shoppers need an account or an app?', a: 'No. Shoppers click Try On This Look on your product page, accept the privacy notice and upload or take a photo. There is nothing to install and no account to create.' },
-  { q: 'How does Brix capture leads?', a: 'After the try-on, the shopper enters their email and phone number to unlock the full-size result. Each lead is saved with the product they tried. On the Pro plan, leads go straight to Klaviyo, Brevo, Interakt, WATI, AiSensy, Zapier, Make or your own webhook.' },
+  { q: 'How does Brix capture leads?', a: 'After the try-on, the shopper enters their email and phone number to unlock the full-size result. Each lead is saved with the product they tried. Free collects emails; phone numbers come with Growth and Pro. On the Pro plan, leads go straight to Klaviyo, Brevo, Interakt, WATI, AiSensy, Zapier, Make or your own webhook.' },
   { q: 'What is the 30-minute reminder?', a: 'If a shopper tries something on and leaves without buying, Brix sends them a WhatsApp or email message about 30 minutes later, with their own try-on photo and a link back to the product.' },
   { q: 'How much does Brix-Tryon cost?', a: 'Free is free to install with 10 credits a month. Growth is $9 a month (or $90 a year and save 17%) with 50 credits a month. Pro is $29 a month (or $290 a year and save 17%) with 170 credits a month. Enterprise has custom credit packages for high-volume stores and brands with several stores. All charges are billed in USD through Shopify.' },
-  { q: 'What does the free plan include?', a: 'The Free plan is free to install with 10 credits a month, the try-on button on your product and collection pages, a customisable try-on experience, shareable try-on results and basic try-on analytics. You can add up to 100 credits at $0.08 each.' },
-  { q: 'What happens if I run out of credits?', a: 'Add credits whenever you need them: up to 100 on Free at $0.08 each, unlimited on Growth at $0.065 each and on Pro at $0.06 each. A try-on image uses 2 credits for Western wear, 5 for sarees and 3 for other ethnic wear. Enterprise volume is sized to your store.' },
+  { q: 'What does the free plan include?', a: 'The Free plan is free to install with 10 credits a month, the try-on button on your product and collection pages, a customisable try-on experience, shareable try-on results, shopper email collection (copy only), basic try-on analytics and guided setup. You can add unlimited extra credits at $0.09 each. Shopper phone numbers and size recommendation start on Growth.' },
+  { q: 'What happens if I run out of credits?', a: 'Add as many credits as you need, on any plan: $0.09 each on Free, $0.07 on Growth and $0.058 on Pro. A try-on image uses 2 credits for Western wear, 5 for sarees and 3 for other ethnic wear. Enterprise volume is sized to your store.' },
   { q: 'Will try-on use up my credits on every visitor?', a: 'Not if you don’t want it to. On Growth and Pro you can show the try-on button only to engaged shoppers, for example those who have stayed on the page for a while, so your credits go to visitors who are likely to buy.' },
   { q: "Is the shopper's photo stored?", a: 'A consent notice appears before upload, and the photo is not stored after processing. It is processed in India and never sold or used for ads.' },
   { q: 'Which products does Brix-Tryon support?', a: 'Brix-Tryon is built for fashion and apparel: dresses, tops, jackets, suits and more. You can enable try-on by collection or by product.' },
@@ -100,6 +100,8 @@ export type Plan = {
   badge?: string
   /** card heading when it differs from the name (live site: "Free Plan") */
   title?: string
+  /** shown instead of a price */
+  price?: string
   /** one-line description under the plan name */
   intro?: string
   best: string
@@ -112,43 +114,47 @@ export type Plan = {
 
 export const plans: Plan[] = [
   {
-    id: 'free', name: 'Free', title: 'Free Plan', kicker: 'Free to install', tagline: 'Experience AI Try-On', monthly: 0, yearly: null, credits: 10, topUp: 0.08, walletCap: 100,
+    id: 'free', name: 'Free', title: 'Free Plan', kicker: 'Explore Brix', price: 'Free to install', tagline: 'Experience AI Try-On', monthly: 0, yearly: null, credits: 10, topUp: 0.09, walletCap: null,
     intro: 'Give shoppers the freedom to experience your products virtually and discover the power of AI try-on.',
     best: 'New stores exploring virtual try-on.',
     features: [
       { t: 'AI virtual try-on on product and collection pages' }, { t: 'Customisable try-on experience' },
       { t: 'Enable, disable try-on buttons per product' }, { t: 'Basic try-on analytics' },
-      { t: 'Shareable try-on results' }, { t: 'Shopper email and phone collection (copy only)' },
-      { t: 'Guided setup and support' }, { t: 'Add up to 100 credits at $0.08 each' },
+      { t: 'Shareable try-on results' }, { t: 'Shopper email collection (copy only)' },
+      { t: 'Guided setup and support' }, { t: 'Need more? Add unlimited extra credits at $0.09 each' },
     ],
     cta: 'Get started free',
   },
   {
-    id: 'growth', name: 'Growth', tagline: 'Intent-Based Try-On', monthly: 9, yearly: 90, credits: 50, topUp: 0.065, walletCap: null, badge: '↑ Recommended upgrade',
+    id: 'growth', name: 'Growth', tagline: 'Intent-Based Try-On', monthly: 9, yearly: 90, credits: 50, topUp: 0.07, walletCap: null, badge: '↑ Recommended upgrade',
     best: 'Brands looking to maximise try-on engagement while managing AI usage costs.', inherits: 'Everything in Free',
     features: [
+      { t: 'Shopper phone numbers', d: 'Collect phone numbers with leads, for WhatsApp and calls.' },
+      { t: 'Size recommendation', d: 'Recommend the right size to each shopper from your size chart.' },
       { t: 'Advanced engagement insights', d: 'Understand try-on engagement and shopper behaviour.' },
       { t: 'Flexible Credit Top-Ups', d: 'Purchase additional credits as needed.' },
       { t: 'Credit-Efficient Engagement', d: 'Prioritise interested shoppers instead of serving try-on to every visitor.' },
       { t: 'Engaged Shopper Targeting', d: 'Configure activation based on average session duration.' },
       { t: 'Smart Try-On Activation', d: 'Trigger try-on only for shoppers who demonstrate buying intent.' },
-      { t: 'Add unlimited credits at $0.065 each' },
+      { t: 'Extra credits at $0.07 each' },
     ],
+    extra: 'Need more? Contact us for custom credit packages and pricing.',
     cta: 'Choose Growth',
   },
   {
-    id: 'pro', name: 'Pro', tagline: 'Turn Abandoned Interest Into Sales', monthly: 29, yearly: 290, credits: 170, topUp: 0.06, walletCap: null, badge: '★ Most popular',
+    id: 'pro', name: 'Pro', tagline: 'Turn Abandoned Interest Into Sales', monthly: 29, yearly: 290, credits: 170, topUp: 0.058, walletCap: null, badge: '★ Most popular',
     best: 'Established D2C brands looking to recover lost purchase intent and drive conversions.', inherits: 'Everything in Growth',
     features: [
+      { t: 'Size recommendation', d: 'Recommend the right size to each shopper from your size chart.' },
       { t: 'Priority engagement capabilities', d: 'Convert interested visitors into actionable remarketing audiences.' },
       { t: 'Automated Lead Delivery', d: 'Send newly captured shopper leads directly to your marketing and communication tools.' },
       { t: 'Marketing Integrations', d: 'Zapier, webhooks, Interakt, WATI, AiSensy, Klaviyo and Brevo.' },
       { t: 'Bring Shoppers Back', d: 'Re-engage interested customers with a personalised try-on experience.' },
       { t: 'Abandoned Shopper Try-On Links', d: 'Generate personalised try-on links for shoppers who leave without completing their purchase.' },
       { t: 'Advanced Warm-Audience Targeting', d: 'Activate try-on based on shopper engagement and session duration.' },
-      { t: 'Add unlimited credits at $0.06 each' },
+      { t: 'Extra credits at $0.058 each' },
     ],
-    extra: 'Contact us for custom credit packages and pricing.',
+    extra: 'Need more? Contact us for custom credit packages and pricing.',
     cta: 'Choose Pro',
   },
 ]

@@ -1,5 +1,5 @@
 /**
- * Solutions in the layout of pointai.com's product page: full-bleed photo hero with a centred italic title,
+ * Solutions in the layout of pointai.com's product page: 3D ring of looks under a centred italic title,
  * then one full-width band per feature (visual on one side, centred copy on the other, tones alternating),
  * merchant controls, examples, and a numbered "go live" process. Copy and imagery are Brix's own.
  */
@@ -7,6 +7,8 @@ import { Link } from 'react-router-dom'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import PageShell, { Band, type Tone } from '../components/PageShell'
 import { StatusPill } from '../components/Ui'
+import PageScene from '../components/PageScene'
+import TwinCard from '../components/TwinCard'
 import Compare from '../components/Compare'
 import Gallery from '../components/Gallery'
 import { Customiser, SizeChart } from '../components/MerchantTools'
@@ -58,15 +60,15 @@ function MixMatch() {
 }
 
 const tryOnLook = lookBySlug('partywear')
-// the generated images carry their own labels; only the twin needs its status caption
-const art = (src: string, alt: string, note?: string) => (
-  <figure className="pt-sol__art"><img src={src} alt={alt} width={1000} height={1250} loading="lazy" />{note && <figcaption className="mono">{note}</figcaption>}</figure>
+// the generated image carries its own labels
+const art = (src: string, alt: string) => (
+  <figure className="pt-sol__art"><img src={src} alt={alt} width={1000} height={1250} loading="lazy" /></figure>
 )
 const visuals: Record<string, ReactNode> = {
   'virtual-try-on': <div className="pt-sol__compare"><Compare before={tryOnLook.garment} after={tryOnLook.tryon} /></div>,
   'size-recommendation': <FitVisual />,
   'ai-catalogue': art('/assets/img/solutions/ai-catalogue-casual.png', P.art.catalogueAlt),
-  'digital-twin': art('/assets/img/solutions/digital-twin.png', P.art.twinAlt, P.art.twinNote),
+  'digital-twin': <TwinCard still="/assets/img/solutions/digital-twin.png" alt={P.art.twinAlt} note={P.art.twinNote} />,
   accessories: <AccessoryStudio />,
 }
 
@@ -111,18 +113,25 @@ const ICONS: ReactNode[] = [
 ]
 const goLive: [string, string, ReactNode][] = P.goLive.steps.map(([t, d], n) => [t, d, ICONS[n]])
 
+const RING = ['jumpsuit', 'suit', 'partywear', 'hoodie', 'sharara', 'cargo-pants', 'skirt', 'sherwani', 'bridal-gown', 'casualwear', 'kurta-set', 'baggy-jeans'].map((s) => lookBySlug(s))
+const RING_DATA = { images: RING.map((l) => l.tryonCut), hd: RING.map((l) => l.tryonHd) }
+
 function SolutionsHero() {
+  const [front, setFront] = useState(-1)
   const strip = ['partywear', 'suit', 'jumpsuit', 'sherwani', 'kurta-set'].map((s) => lookBySlug(s))
   return (
-    <section className="pt-phero pt-phero--photo dark-solid">
-      <div className="pt-phero__strip" aria-hidden="true">
-        {strip.map((l, n) => <img key={l.slug} src={l.tryon} alt="" width={424} height={632} fetchPriority={n === 1 ? 'high' : undefined} loading={n < 3 ? undefined : 'lazy'} />)}
-      </div>
+    <section className="pt-phero pt-phero--photo pt-phero--runway dark-solid">
       <div className="wrap pt-phero__in">
         <Title as="h1" pre={P.hero.pre} em={P.hero.em} />
         <p className="pt-phero__lede reveal">{P.hero.lede}</p>
       </div>
-      <a className="pt-scroll" href="#virtual-try-on">{P.hero.scroll}<i /></a>
+      <PageScene kind="runway" data={RING_DATA} label={P.hero.sceneLabel} onFront={setFront} fallback={
+      <div className="pt-phero__strip" aria-hidden="true">
+        {strip.map((l, n) => <img key={l.slug} src={l.tryon} alt="" width={424} height={632} fetchPriority={n === 1 ? 'high' : undefined} loading={n < 3 ? undefined : 'lazy'} />)}
+      </div>
+      } />
+      {front >= 0 && <p className="pt-phero__look" aria-hidden="true"><small>{P.hero.wearing}</small><b key={front}>{RING[front].title}</b></p>}
+      {front >= 0 && <p className="pt-phero__drag" aria-hidden="true">{P.hero.drag}</p>}
     </section>
   )
 }

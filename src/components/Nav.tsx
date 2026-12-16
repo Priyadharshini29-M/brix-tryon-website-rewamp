@@ -64,7 +64,10 @@ export default function Nav() {
     window.addEventListener('scroll', onScroll, { passive: true })
     onScroll()
     ScrollTrigger.addEventListener('refresh', onScroll)
-    return () => { window.removeEventListener('scroll', onScroll); ScrollTrigger.removeEventListener('refresh', onScroll) }
+    // a page that is still loading arrives later: look again once it is there
+    const ro = new ResizeObserver(onScroll)
+    ro.observe(document.body)
+    return () => { ro.disconnect(); window.removeEventListener('scroll', onScroll); ScrollTrigger.removeEventListener('refresh', onScroll) }
   }, [loc.pathname])
 
   // same-page anchors scroll smoothly instead of re-routing
@@ -75,7 +78,7 @@ export default function Nav() {
 
   return (
     <>
-      <header className={`nav ${light && !open ? 'nav--light' : ''} ${hidden && !open ? 'nav--hidden' : ''}`}>
+      <header className={`nav ${!open ? 'nav--light' : ''} ${hidden && !open ? 'nav--hidden' : ''}`}>
         <div className="nav__bar">
           <Link to="/" className="brand" aria-label={menu.homeLabel} data-magnetic>
             <img className="brand__mark" src="/assets/img/logo/brix-tryon-wordmark.png" alt={brandAlt} width={430} height={138} />

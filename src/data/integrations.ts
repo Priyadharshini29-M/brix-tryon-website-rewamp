@@ -21,6 +21,7 @@ export const integrationsPage = {
   pill: 'Integrations',
   title: { pre: 'Your leads,', em: 'in the tools you use' },
   meta: 'Integrations | Brix Try-On',
+  sceneLabel: '3D animation: new leads leave Brix and arrive in Zapier, Klaviyo, Brevo, Interakt, WATI and AiSensy',
   intro: 'Every shopper who tries on and leaves their number can go straight to your WhatsApp, email and automation tools. Live on Shopify today; WooCommerce and a standalone app are on the way.',
   platforms: { pre: 'Shopify today.', em: 'More on the way' },
 
