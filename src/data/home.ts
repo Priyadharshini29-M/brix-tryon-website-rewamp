@@ -181,7 +181,7 @@ export const aiStudio = {
   app: { kicker: 'New in', title: 'Casuals', cards: ['Overshirt & jeans', 'Jumpsuit', 'White tee', 'Sunglasses'] },
   pause: 'Pause',
   play: 'Play',
-  more: 'Explore AI Studio',
+  more: 'Start free on Shopify',
 }
 
 /** "Find my size" walkthrough (SizeFlow). The person, the measurements and the size are illustrative. */

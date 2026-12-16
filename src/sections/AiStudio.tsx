@@ -9,6 +9,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { hasWebGL, isTouch, prefersReducedMotion, QA } from '../lib/scene'
 import { aiStudio as A } from '../data/home'
+import { SHOPIFY_URL } from '../data/content'
 import { labels } from '../data/common'
 import { useReveals } from '../lib/useReveals'
 import { Pill } from './Flow'
@@ -128,7 +129,7 @@ export default function AiStudio() {
           </svg>
         </button>
         <p key={on}><b>{A.flows[on].k}</b><span>{A.flows[on].rows[1]}</span></p>
-        <Pill to="/solutions#ai-catalogue">{A.more}</Pill>
+        <Pill href={SHOPIFY_URL}>{A.more}</Pill>
       </div>
       <small className="st__note">{labels.illustrative}</small>
     </section>
