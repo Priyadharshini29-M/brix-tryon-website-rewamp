@@ -25,11 +25,11 @@ const LOOK_B = hero.lookB
 const CHAPTERS = hero.chapters
 
 /** auto scroll: wait on the first view, then time for the hero story; the move on to the second section keeps that speed (seconds) */
-const AUTO_DELAY = 2
-const AUTO_DURATION = 11
+const AUTO_DELAY = 0
+const AUTO_DURATION = 6
 /** wait before it carries on after the visitor scrolled down or clicked; longer when they went back up */
-const AUTO_RESUME_DELAY = 1.2
-const AUTO_REPLAY_DELAY = 5
+const AUTO_RESUME_DELAY = 0.4
+const AUTO_REPLAY_DELAY = 1.5
 let autoPlayed = false
 
 type Mode = 'poster' | 'live' | 'static'

@@ -18,7 +18,7 @@ const SIDES = [
   ['jumpsuit', 'partywear', 'crop-top', 'sharara', 'bridal-gown'].map(lookBySlug),
   ['cargo-pants', 'casualwear', 'sportswear', 'veshti', 'suit'].map(lookBySlug),
 ]
-const SECONDS = 4
+const SECONDS = 2.5
 const TILES = 72
 type Turn = { on: number; last: number }
 

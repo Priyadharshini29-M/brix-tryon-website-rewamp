@@ -2,7 +2,9 @@
  * Home: the Brix app in a floating browser window, told as a story in four steps: turn on the products, style the
  * button, watch the results, bring shoppers back (owner, 2026-12-16; screens in components/AppScreens.tsx).
  * The four screens stand in a curved 3D ring that turns to the next screen at every step (owner, 2026-12-16); the open
- * one faces the visitor, big and straight. The ring starts tilted and settles as the visitor scrolls; then the story plays by itself. The bar under
+ * one faces the visitor, big and straight. The ring starts tilted and settles as the visitor scrolls in. Then the section stays
+ * pinned and the scroll plays the story: the position picks the step and scrubs its animation (owner, 2026-12-16: "make it scroll
+ * animation"). Phones and reduced motion: flat, and the story plays by itself. The bar under
  * each step fills while it plays; a click on a step jumps there. It only runs while the window is in sight.
  * Phones: flat and not pinned. Reduced motion: the finished screens, changed by hand.
  */
@@ -10,6 +12,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from 
 import { Link } from 'react-router-dom'
 import { gsap, ScrollTrigger } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/scene'
+import { autoScrollTo } from '../lib/smooth'
 import { useNarrow } from '../lib/useNarrow'
 import { SCREENS, scripts } from '../components/AppScreens'
 import { PROPS } from '../components/AppProps'
@@ -36,8 +39,11 @@ export default function FloatWindow() {
   const [paused, setPaused] = useState(false)
   const hold = useRef(false)
   const narrow = useNarrow()
+  const scrub = !narrow && !prefersReducedMotion() // the scroll plays the story
+  const local = useRef(0) // how far the open step has played, from the scroll
+  const stepNow = useRef(0)
 
-  const run = () => { const tl = story.current; if (tl) tl.paused(!seen.current || hold.current) }
+  const run = () => { const tl = story.current; if (tl) tl.paused(scrub || !seen.current || hold.current) }
 
   // the window settles from its tilt
   useLayoutEffect(() => {
@@ -47,10 +53,24 @@ export default function FloatWindow() {
       el.classList.add('fw--still')
       return () => el.classList.remove('fw--still')
     }
-    const set = (p: number) => el.style.setProperty('--settle', easeOut(p / 0.7).toFixed(3))
-    const st = ScrollTrigger.create({ trigger: el, start: 'top 35%', end: 'bottom bottom', onUpdate: ({ progress }) => set(progress) })
+    const set = (p: number) => el.style.setProperty('--settle', easeOut(p).toFixed(3))
+    const st = ScrollTrigger.create({ trigger: el, start: 'top 85%', end: 'top top', onUpdate: ({ progress }) => set(progress) })
     set(st.progress)
-    return () => { st.kill(); el.style.removeProperty('--settle') }
+    // the scroll through the pinned section picks the step and how far it has played
+    const play = ScrollTrigger.create({
+      trigger: el, start: 'top top', end: 'bottom bottom',
+      onUpdate: ({ progress }) => {
+        const x = clamp01(progress) * SCREENS.length, s = Math.min(SCREENS.length - 1, Math.floor(x))
+        local.current = x - s
+        story.current?.progress(local.current)
+        if (s !== stepNow.current) { stepNow.current = s; setStep(s) }
+      },
+    })
+    {
+      const x = clamp01(play.progress) * SCREENS.length, s = Math.min(SCREENS.length - 1, Math.floor(x))
+      local.current = x - s; stepNow.current = s; setStep(s)
+    }
+    return () => { st.kill(); play.kill(); el.style.removeProperty('--settle') }
   }, [narrow])
 
   useEffect(() => {
@@ -82,13 +102,22 @@ export default function FloatWindow() {
     tl.to({}, { duration: 0.9 }) // the ring turns to this screen
     const scope = gsap.context(() => scripts[step]({ ap: a, view: v, hand: h, toast: t, fx: f, count }, tl), f)
     tl.to(f, { opacity: 0, scale: 0.8, duration: 0.4, ease: 'power2.in' })
-    tl.call(() => setStep((step + 1) % SCREENS.length))
+    if (!scrub) tl.call(() => setStep((step + 1) % SCREENS.length))
     story.current = tl
-    run()
+    if (scrub) tl.progress(local.current)
+    else run()
     return () => { tl.kill(); scope.kill(); story.current = null }
   }, [step, round, narrow])
 
-  const go = (i: number) => { setStep(i); setRound((r) => r + 1) }
+  const go = (i: number) => {
+    const el = root.current
+    if (scrub && el) { // scroll to the start of that step
+      const room = el.offsetHeight - innerHeight
+      autoScrollTo(el.offsetTop + (room * (i + 0.02)) / SCREENS.length, 0.9)
+      return
+    }
+    setStep(i); setRound((r) => r + 1)
+  }
   const toggle = () => { hold.current = !hold.current; setPaused(hold.current); run() }
   // the stage leans towards the mouse
   const lean = (e: PointerEvent<HTMLElement>) => {
@@ -121,7 +150,7 @@ export default function FloatWindow() {
         {SLAB.map((i) => <i key={i} className="fw__slab" aria-hidden="true" style={{ ['--i' as string]: i }} />)}
         <div className="fw__win">
           <div className="fw__chrome"><i /><i /><i /><span className="mono" aria-hidden="true">{D.url}</span>
-            <button type="button" className="fw__pause" tabIndex={on ? 0 : -1} aria-label={paused ? D.play : D.pause} onClick={toggle}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused ? 'M5 3l8 5-8 5z' : 'M4 3h3v10H4zM9 3h3v10H9z'} /></svg></button>
+            {!scrub && <button type="button" className="fw__pause" tabIndex={on ? 0 : -1} aria-label={paused ? D.play : D.pause} onClick={toggle}><svg viewBox="0 0 16 16" aria-hidden="true"><path d={paused ? 'M5 3l8 5-8 5z' : 'M4 3h3v10H4zM9 3h3v10H9z'} /></svg></button>}
           </div>
           <div className="fw__view" id={on ? 'fw-panel' : undefined} role={on ? 'tabpanel' : undefined} aria-label={on ? `${d.name}. ${d.text}` : undefined} ref={on ? view : undefined}>
             <div className={`ap ap--${d.id}`} ref={on ? ap : undefined} key={on ? `${c}-${round}` : `rest${c}`} aria-hidden="true">

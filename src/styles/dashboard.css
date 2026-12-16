@@ -2,7 +2,7 @@
    The screens keep the app's own colours: blue for actions, green for "on".
    --c / --cl: counting progress 0–1 of the early and late numbers; --w: a bar's final share; --p: progress of the open step */
 .fw { --settle: 1; --k: calc(1 - var(--settle)); --p: 0; }
-.fw:not(.fw--still) { height: 170svh; }
+.fw:not(.fw--still) { height: 440svh; }
 .fw__stage { gap: clamp(10px, 1.8vh, 20px); padding-top: 84px; }
 .fw__head { width: 100%; max-width: 1280px; gap: clamp(12px, 2vh, 20px); }
 .fw__steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; width: 100%; }
