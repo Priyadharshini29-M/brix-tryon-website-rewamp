@@ -156,10 +156,18 @@ export function MerchantMap() {
                 <g key={y}>
                   <path d={`M0 ${y} C 30 ${y}, 30 50, 50 50`} />
                   <path d={`M100 ${y} C 70 ${y}, 70 50, 50 50`} />
+                  <path className="pt-map__pkt" d={`M0 ${y} C 30 ${y}, 30 50, 50 50`} />
+                  <path className="pt-map__pkt" d={`M100 ${y} C 70 ${y}, 70 50, 50 50`} />
                 </g>
               ))}
             </svg>
-            <span className="pt-map__node"><img src="/assets/img/logo/brix-tryon-wordmark.png" alt="" width={430} height={138} loading="lazy" /></span>
+            <span className="pt-map__core">
+              <span className="pt-map__orbit pt-map__orbit--a"><i /></span>
+              <span className="pt-map__orbit pt-map__orbit--b"><i /></span>
+              <span className="pt-map__cube">
+                {['f', 'b', 'r', 'l', 't', 'u'].map((k) => <b key={k} className={`pt-map__face pt-map__face--${k}`}><img src="/assets/img/logo/brix-tryon-wordmark.png" alt="" width={430} height={138} loading="lazy" /></b>)}
+              </span>
+            </span>
           </div>
           <div className="pt-map__col">{featureGrid.slice(3).map(card)}</div>
         </div>

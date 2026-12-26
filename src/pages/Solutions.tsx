@@ -4,103 +4,68 @@
  * merchant controls, examples, and a numbered "go live" process. Copy and imagery are Brix's own.
  */
 import { Link } from 'react-router-dom'
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useLayoutEffect, useState, type ReactNode } from 'react'
 import PageShell, { Band, type Tone } from '../components/PageShell'
 import { StatusPill } from '../components/Ui'
 import PageScene from '../components/PageScene'
-import TwinCard from '../components/TwinCard'
 import Compare from '../components/Compare'
 import Gallery from '../components/Gallery'
-import { Customiser, SizeChart } from '../components/MerchantTools'
 import { Title, Pill, FitVisual } from '../sections/Flow'
-import { features, looks, lookBySlug, SHOPIFY_URL, type Feature } from '../data/content'
+import { lookBySlug, SHOPIFY_URL } from '../data/content'
 import { useAccess } from '../lib/useAccess'
 import { ScrollTrigger } from '../lib/gsap'
-import AccessoryStudio from '../sections/AccessoryStudio'
 import { scrollToTarget } from '../lib/smooth'
 import { cta } from '../data/common'
 import { solutionsPage as P, liveExamples as LX, liveControls as LC } from '../data/solutions'
 import { ExperienceCenter, KnowSize } from '../sections/LiveBlocks'
 
-/* ---------- mix & match: toggle, garment picks and a phone preview ---------- */
-const forWho = (w: 'women' | 'men') => looks.filter((l) => (w === 'men') === l.shopper.includes('mens'))
-
-function MixMatch() {
-  const [who, setWho] = useState<'women' | 'men'>('women')
-  const list = forWho(who)
-  const [sel, setSel] = useState(list[0].slug)
-  const look = list.find((l) => l.slug === sel) ?? list[0]
-  return (
-    <div className="pt-mm">
-      <div className="pt-mm__controls">
-        <div className="pt-toggle" role="radiogroup" aria-label={P.mix.shopperLabel}>
-          {(['women', 'men'] as const).map((w) => (
-            <button key={w} type="button" role="radio" aria-checked={who === w} className={who === w ? 'is-on' : ''}
-              onClick={() => { setWho(w); setSel(forWho(w)[0].slug) }}>
-              {w === 'women' ? P.mix.women : P.mix.men}
-            </button>
-          ))}
-        </div>
-        <div className="pt-mm__picks" role="radiogroup" aria-label={P.mix.picksLabel}>
-          {list.slice(0, 8).map((l) => (
-            <button key={l.slug} type="button" role="radio" aria-checked={l.slug === look.slug} aria-label={l.title}
-              className={l.slug === look.slug ? 'is-on' : ''} onClick={() => setSel(l.slug)}>
-              <img src={l.garmentCut} alt="" loading="lazy" width={424} height={636} />
-            </button>
-          ))}
-        </div>
-        <p className="mono pt-muted">{P.mix.preview(look.title)}</p>
-      </div>
-      <div className="pt-phone" aria-live="polite">
-        <span className="pt-phone__cam" aria-hidden="true" />
-        <img key={look.slug} src={look.tryon} alt={P.mix.onShopper(look.title)} loading="lazy" width={424} height={632} />
-      </div>
-    </div>
-  )
-}
-
 const tryOnLook = lookBySlug('partywear')
-// the generated image carries its own labels
-const art = (src: string, alt: string) => (
-  <figure className="pt-sol__art"><img src={src} alt={alt} width={1000} height={1250} loading="lazy" /></figure>
+// a GIF of the steps; people who turn motion off get the finished picture
+const gif = (name: string, alt: string) => (
+  <figure className="pt-sol__art">
+    <picture>
+      <source media="(prefers-reduced-motion: reduce)" srcSet={`/assets/img/solutions/${name}.png`} />
+      <img src={`/assets/img/solutions/${name}.gif`} alt={alt} width={720} height={864} loading="lazy" />
+    </picture>
+  </figure>
 )
 const visuals: Record<string, ReactNode> = {
   'virtual-try-on': <div className="pt-sol__compare"><Compare before={tryOnLook.garment} after={tryOnLook.tryon} /></div>,
   'size-recommendation': <FitVisual />,
-  'ai-catalogue': art('/assets/img/solutions/ai-catalogue-casual.png', P.art.catalogueAlt),
-  'digital-twin': <TwinCard still="/assets/img/solutions/digital-twin.png" alt={P.art.twinAlt} note={P.art.twinNote} />,
-  accessories: <AccessoryStudio />,
+  'ai-catalogue': gif('ai-catalogue-flow', P.art.catalogueAlt),
+  'mix-and-match': gif('mix-and-match-flow', P.art.mixAlt),
 }
 
-const TITLE = P.titles
 const TONE: Record<string, Tone> = {
   'virtual-try-on': 'white', 'size-recommendation': 'light', 'ai-catalogue': 'night',
-  'mix-and-match': 'white', 'digital-twin': 'dark', accessories: 'light',
+  'mix-and-match': 'white',
 }
 
-function FeatureBand({ f, i }: { f: Feature; i: number }) {
+function FeatureBand({ f, i }: { f: (typeof P.sections)[number]; i: number }) {
   const { show } = useAccess()
-  const live = f.status === 'live'
-  const [pre, em] = TITLE[f.id]
+  const [pre, em] = f.title
+  // where each section's button leads
+  const act = f.id === 'size-recommendation' ? () => scrollToTarget('#size-chart') : () => show(f.id)
   const copy = (
     <div className="pt-sol__copy">
       <p className="mono pt-muted reveal">0{i + 1} · {f.kicker} <StatusPill status={f.status} /></p>
       <Title id={`${f.id}-h`} pre={pre} em={em} />
-      <p className="pt-sol__lede reveal">{f.oneLiner}</p>
-      <ul className="pt-sol__list">
-        {f.bullets.map((b) => <li key={b} className="reveal">{b}</li>)}
-      </ul>
+      <p className="pt-sol__lede reveal">{f.lede}</p>
+      {f.points.length > 0 && (
+        <ul className="pt-sol__list">
+          {f.points.map(([t, d]) => <li key={t} className="reveal"><b>{t}</b>{d}</li>)}
+        </ul>
+      )}
       <div className="pt-sol__cta reveal">
-        {live ? (<><Pill href={SHOPIFY_URL}>{cta.installShort}</Pill><button type="button" className="pt-link" onClick={() => show(f.id)}>{P.feature.demoArrow}</button></>)
-          : <Pill onClick={() => show(f.id)}>{P.feature.waitlist}</Pill>}
+        {f.cta ? <Pill onClick={act}>{f.cta}</Pill>
+          : (<><Pill href={SHOPIFY_URL}>{cta.installShort}</Pill><button type="button" className="pt-link" onClick={() => show(f.id)}>{P.demoArrow}</button></>)}
       </div>
     </div>
   )
-  const mix = f.id === 'mix-and-match'
   return (
-    <Band id={f.id} tone={TONE[f.id]} className={`pt-sol ${mix ? 'pt-sol--mix' : i % 2 ? 'pt-sol--flip' : ''}`}>
+    <Band id={f.id} tone={TONE[f.id]} className={`pt-sol ${i % 2 ? 'pt-sol--flip' : ''}`}>
       <div className="pt-sol__grid">
-        {mix ? <>{copy}<MixMatch /></> : <><div className="pt-sol__visual reveal">{visuals[f.id]}</div>{copy}</>}
+        <div className="pt-sol__visual reveal">{visuals[f.id]}</div>{copy}
       </div>
     </Band>
   )
@@ -122,6 +87,7 @@ function SolutionsHero() {
   return (
     <section className="pt-phero pt-phero--photo pt-phero--runway dark-solid">
       <div className="wrap pt-phero__in">
+        <p className="lv-kicker mono reveal">{P.hero.kicker}</p>
         <Title as="h1" pre={P.hero.pre} em={P.hero.em} />
         <p className="pt-phero__lede reveal">{P.hero.lede}</p>
       </div>
@@ -137,27 +103,6 @@ function SolutionsHero() {
 }
 
 export default function Solutions() {
-  const [active, setActive] = useState(features[0].id)
-  const sub = useRef<HTMLElement>(null)
-
-  // highlight the section in view in the sticky sub-nav
-  useLayoutEffect(() => {
-    const ids = [...features.map((f) => f.id), 'merchant-controls', 'gallery']
-    const sts = ids.map((id) => ScrollTrigger.create({
-      trigger: `#${id}`, start: 'top 45%', end: 'bottom 45%',
-      onToggle: (s) => s.isActive && setActive(id),
-    }))
-    return () => sts.forEach((s) => s.kill())
-  }, [])
-
-  // keep the active tab visible in the scrollable strip (scrolls the strip only, never the page)
-  useEffect(() => {
-    const bar = sub.current, tab = bar?.querySelector<HTMLElement>('[aria-current="true"]')
-    if (!bar || !tab) return
-    const left = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2
-    bar.scrollTo({ left: Math.max(0, left), behavior: 'smooth' })
-  }, [active])
-
   // deep links (/solutions#mix-and-match): wait for the web fonts (their swap refreshes ScrollTrigger and would
   // cancel an in-flight smooth scroll), then jump straight to the section.
   useLayoutEffect(() => {
@@ -173,43 +118,40 @@ export default function Solutions() {
     return () => { live = false; clearTimeout(t) }
   }, [])
 
-  const jump = (id: string) => (e: React.MouseEvent) => { e.preventDefault(); history.replaceState(null, '', `#${id}`); scrollToTarget(`#${id}`) }
-
   return (
     <PageShell pill={P.pill} em={P.pill} meta={P.meta} hero={<SolutionsHero />}>
-      <div className="pt-subnav-wrap">
-        <nav className="subnav pt-subnav" ref={sub} aria-label={P.subnav.label}>
-          {features.map((f) => (<a key={f.id} href={`#${f.id}`} onClick={jump(f.id)} aria-current={active === f.id ? 'true' : undefined}>{f.name}</a>))}
-          <a href="#merchant-controls" onClick={jump('merchant-controls')} aria-current={active === 'merchant-controls' ? 'true' : undefined}>{P.subnav.controls}</a>
-          <a href="#gallery" onClick={jump('gallery')} aria-current={active === 'gallery' ? 'true' : undefined}>{P.subnav.examples}</a>
-        </nav>
-      </div>
-
-      {features.map((f, i) => <FeatureBand key={f.id} f={f} i={i} />)}
+      {P.sections.map((f, i) => <FeatureBand key={f.id} f={f} i={i} />)}
 
       <ExperienceCenter />
       <KnowSize />
 
-      <Band id="merchant-controls" tone="dark" pre={LC.title.pre} em={LC.title.em} className="pt-mc"
-        intro={LC.text}>
-        <Customiser />
-        <SizeChart />
+      <Band id="merchant-controls" tone="dark" className="pt-mc">
+        <p className="lv-kicker mono reveal">{LC.kicker}</p>
+        <Title id="merchant-controls-h" pre={LC.title.pre} em={LC.title.em} />
+        <p className="pt-band__intro reveal">{LC.text}</p>
+        <figure className="pt-mc__flow reveal">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcSet="/assets/img/solutions/merchant-flow.png" />
+            <img src="/assets/img/solutions/merchant-flow.gif" alt={LC.alt} width={1200} height={720} loading="lazy" />
+          </picture>
+        </figure>
       </Band>
 
-      <Band id="gallery" tone="white" pre={LX.title.pre} em={LX.title.em} className="pt-gallery"
-        intro={<>{LX.text} {P.gallery.intro}</>}>
+      <Band id="gallery" tone="white" className="pt-gallery">
+        <p className="lv-kicker mono reveal">{LX.kicker}</p>
+        <Title id="gallery-h" pre={LX.title.pre} em={LX.title.em} />
+        <p className="pt-band__intro reveal">{LX.text}</p>
         <Gallery />
-        <div className="lv-center reveal"><h3 className="h3">{LX.own.title}</h3><p className="pt-muted">{LX.own.text}</p><div className="pt-sol__cta"><Pill href={SHOPIFY_URL}>{cta.install}</Pill><Pill light to="/demo">{cta.demo}</Pill></div></div>
       </Band>
 
       <Band tone="light" className="pt-steps">
         <div className="pt-steps__grid">
           <div className="pt-steps__copy">
-            <p className="lv-kicker mono reveal" style={{ textAlign: 'left' }}>{LC.ready}</p>
+            <p className="lv-kicker mono reveal" style={{ textAlign: 'left' }}>{P.goLive.kicker}</p>
             <Title pre={P.goLive.pre} em={P.goLive.em} />
             <p className="reveal">{P.goLive.body}</p>
-            <div className="pt-sol__cta reveal"><Pill href={SHOPIFY_URL}>{cta.install}</Pill><Pill light to="/demo">{cta.demo}</Pill></div>
-            <Link className="link-arrow reveal" to="/pricing">{LC.pricing} →</Link>
+            <div className="pt-sol__cta reveal"><Pill href={SHOPIFY_URL}>{P.goLive.install}</Pill><Pill light to="/demo">{P.goLive.demo}</Pill></div>
+            <Link className="link-arrow reveal" to="/pricing">{P.goLive.pricing} →</Link>
           </div>
           <ol className="pt-steps__list">
             {goLive.map(([t, d, icon], n) => (

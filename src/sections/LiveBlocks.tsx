@@ -140,69 +140,92 @@ function useInView<T extends HTMLElement>() {
   return [ref, inView] as const
 }
 
-/** Counts from 0 to `to` once `run` turns true. */
-function CountUp({ to, run }: { to: number; run: boolean }) {
-  const [n, setN] = useState(run && prefersReducedMotion() ? to : 0)
-  useEffect(() => {
-    if (!run) return
-    if (prefersReducedMotion()) { setN(to); return }
-    let raf = 0
-    const t0 = performance.now(), dur = 1400
-    const tick = (t: number) => {
-      const k = Math.min(1, (t - t0) / dur)
-      setN(Math.round(to * (1 - Math.pow(1 - k, 3))))
-      if (k < 1) raf = requestAnimationFrame(tick)
-    }
-    raf = requestAnimationFrame(tick)
-    return () => cancelAnimationFrame(raf)
-  }, [run, to])
-  return <>{n}</>
-}
+/** a different garment in every card; names and prices are illustrative */
+const SCENES = [
+  { slug: 'suit', name: 'Charcoal suit', price: '₹4,999' },
+  { slug: 'bridal-gown', name: 'Bridal gown', price: '₹8,999' },
+  { slug: 'partywear', name: 'Party wear', price: '₹3,799' },
+  { slug: 'hoodie', name: 'Grey hoodie', price: '₹1,999' },
+]
+/** card 2 browses three products; the last look it opens is the one in its pop-up */
+const BROWSED = ['sharara', 'jumpsuit', 'bridal-gown']
+const SCENE_TIMES = ['0:05', '0:25', '0:50']
 
-/** One small animated picture per day-one fact: a scanned photo, a credit ring, a 5-minute dial, four plans. */
-function DayOneArt({ i }: { i: number }) {
-  if (i === 0) return (
-    <svg viewBox="0 0 120 120" className="d1-art d1-art--photo" aria-hidden="true">
-      <rect x="34" y="18" width="52" height="84" rx="8" className="d1-line" />
-      <circle cx="60" cy="44" r="9" className="d1-line" />
-      <path d="M44 92c2-18 8-28 16-28s14 10 16 28" className="d1-line" />
-      <rect x="34" y="18" width="52" height="3" className="d1-scan" />
-    </svg>
-  )
-  if (i === 1) return (
-    <svg viewBox="0 0 120 120" className="d1-art d1-art--credits" aria-hidden="true">
-      {Array.from({ length: 10 }, (_, k) => {
-        const a = (k / 10) * Math.PI * 2 - Math.PI / 2
-        return <circle key={k} cx={60 + Math.cos(a) * 38} cy={60 + Math.sin(a) * 38} r="7" className="d1-coin" style={{ ['--k' as string]: k }} />
-      })}
-    </svg>
-  )
-  if (i === 2) return (
-    <svg viewBox="0 0 120 120" className="d1-art d1-art--dial" aria-hidden="true">
-      <circle cx="60" cy="60" r="40" className="d1-track" />
-      <circle cx="60" cy="60" r="40" className="d1-sweep" pathLength={100} />
-      <line x1="60" y1="60" x2="60" y2="30" className="d1-hand" />
-      <circle cx="60" cy="60" r="3.5" className="d1-dot" />
-    </svg>
-  )
+/** Small 3D store-page scene per trigger. All scenes loop 8s: three setup steps (2s each), then the pop-up flies out. Photos stay in colour. */
+function Scene({ i, caps }: { i: number; caps: string[] }) {
+  const all = [...caps, 'The try-on pop-up opens']
+  const item = SCENES[i]
+  const look = lookBySlug(item.slug)
   return (
-    <svg viewBox="0 0 120 120" className="d1-art d1-art--plans" aria-hidden="true">
-      {[34, 52, 70, 88].map((h, k) => <rect key={k} x={22 + k * 21} y={100 - h} width="14" height={h} rx="4" className="d1-bar" style={{ ['--k' as string]: k }} />)}
-      <line x1="16" y1="100" x2="104" y2="100" className="d1-line" />
-    </svg>
+    <div className={`d3 d3--${i}`}>
+      <div className="d3-stage">
+        <div className="d3-win">
+          <div className="d3-bar">
+            <i /><i /><i />
+            <span className="d3-tab">yourstore.com <b>×</b></span>
+          </div>
+          <div className="d3-page">
+            {i === 1 ? (
+              <div className="d3-cards">
+                {BROWSED.map((slug) => lookBySlug(slug).garmentCut).map((src, k) => (
+                  <div key={k} className="d3-card" style={{ ['--k' as string]: k }}>
+                    <img src={src} alt="" loading="lazy" />
+                    <span className="d3-eye"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /></svg>Viewed</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <>
+                <div className="d3-img"><img src={look.garmentCut} alt="" loading="lazy" /></div>
+                <div className="d3-info">
+                  <span className="d3-name">{item.name}</span>
+                  <span className="d3-price">{item.price}</span>
+                  <span className="d3-sizes"><u>S</u><u>M</u><u>L</u></span>
+                  <span className="d3-btn">Add to cart</span>
+                </div>
+              </>
+            )}
+            {i === 0 && <span className="d3-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h3l2.4 11h9.2L20 7H7" /><circle cx="9.5" cy="19" r="1.4" /><circle cx="17" cy="19" r="1.4" /></svg>1 item</span>}
+            {i === 0 && <span className="d3-back">Welcome back</span>}
+            {i === 0 && <div className="d3-away"><span>Left the store…</span></div>}
+            {i === 2 && (
+              <span className="d3-timer">
+                <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="14" className="d3-timer__t" /><circle cx="18" cy="18" r="14" className="d3-timer__s" pathLength={100} /></svg>
+                {SCENE_TIMES.map((t, k) => <b key={t} style={{ ['--k' as string]: k }}>{t}</b>)}
+              </span>
+            )}
+          </div>
+          <div className="d3-dim" />
+          {i === 3 && <span className="d3-exit">Leaving?</span>}
+          {i === 3 && <svg viewBox="0 0 24 24" className="d3-cur" aria-hidden="true"><path d="M5 3l14 8-6 1.5L10 19z" /></svg>}
+          <div className="d3-pop">
+            <img src={look.tryonCut} alt="" loading="lazy" />
+            <div><b>See it on you</b><span>Upload one photo, see the look</span><i>Try on</i></div>
+          </div>
+        </div>
+      </div>
+      <div className="d3-rail mono" aria-hidden="true">
+        <u />
+        {all.map((c, k) => <em key={c} className={`d3-rail__${k}`}>{k + 1}</em>)}
+      </div>
+      <p className="d3-cap mono" aria-hidden="true">
+        {all.map((c, k) => <span key={c} style={{ ['--k' as string]: k }}>{c}</span>)}
+      </p>
+    </div>
   )
 }
 
-/** "Brix-Tryon in numbers: What you get on day one": four animated tiles, numbers count up on arrival. */
+/** "Warm audience": four looping 3D scenes, one per smart pop-up trigger. */
 export function DayOne() {
   const [grid, inView] = useInView<HTMLDivElement>()
   return (
     <LiveBand id="day-one" tone="night" kicker={dayOne.kicker} title={dayOne.title} intro={dayOne.text} className="d1">
       <div ref={grid} className={`d1-grid ${inView ? 'is-in' : ''}`}>
-        {dayOne.stats.map(([n, t], i) => (
-          <article key={t} className="d1-tile" style={{ ['--i' as string]: i }}>
-            <DayOneArt i={i} />
-            <p className="d1-n"><CountUp to={Number(n)} run={inView} /></p>
+        {dayOne.stats.map(([n, t, caps], i) => (
+          <article key={n} className="d1-tile" style={{ ['--i' as string]: i }}>
+            <Scene i={i} caps={caps} />
+            <p className="d1-k mono">0{i + 1}</p>
+            <h3 className="d1-h">{n}</h3>
             <p className="d1-t">{t}</p>
           </article>
         ))}
@@ -212,48 +235,61 @@ export function DayOne() {
 }
 
 /** "How shoppers use it": a phone plays the three steps; the step list beside it drives it. */
+/** one line icon per point: garment, body shape, shopping bag */
+const POINT_ICONS = [
+  'M8 4 4 7l2 4 2-1v10h8V10l2 1 2-4-4-3c-1 3-7 3-8 0Z',
+  'M12 3a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5ZM7 21c0-4 2-5 2-7s-2-2-2-4c2-1.5 8-1.5 10 0 0 2-2 2-2 4s2 3 2 7',
+  'M5 8h14l-1 13H6L5 8Zm4 2V7a3 3 0 0 1 6 0v3',
+]
+
+/** "What makes it different": cards that take turns in the spotlight. Pointing at one holds it. */
+function PointCards({ inView }: { inView: boolean }) {
+  const points = shopperSteps.points
+  const [on, setOn] = useState(0)
+  const [held, setHeld] = useState(false)
+  useEffect(() => {
+    if (!inView || held || prefersReducedMotion()) return
+    const t = window.setTimeout(() => setOn((c) => (c + 1) % points.length), 3200)
+    return () => window.clearTimeout(t)
+  }, [on, inView, held, points.length])
+  return (
+    <ul className="ss-cards" onMouseLeave={() => setHeld(false)}>
+      {points.map(([n, t, d], i) => (
+        <li key={n} className={on === i ? 'is-on' : ''} onMouseEnter={() => { setOn(i); setHeld(true) }}>
+          <span className="ss-card__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d={POINT_ICONS[i]} pathLength={1} /></svg>
+          </span>
+          <b>{t}</b>
+          <span className="ss-card__text">{d}</span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function ShopperSteps() {
   const steps = shopperSteps.steps
-  const [cur, setCur] = useState(0)
-  const [paused, setPaused] = useState(false)
   const [box, inView] = useInView<HTMLDivElement>()
-  useEffect(() => {
-    if (!inView || paused || prefersReducedMotion()) return
-    const t = window.setTimeout(() => setCur((c) => (c + 1) % steps.length), 3600)
-    return () => window.clearTimeout(t)
-  }, [cur, inView, paused, steps.length])
   return (
     <LiveBand id="shoppers" tone="white" className="ss">
-      <div ref={box} className={`ss-grid ${inView ? 'is-in' : ''}`} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+      <div ref={box} className={`ss-grid ${inView ? 'is-in' : ''}`}>
         <div className="ss-copy">
           <p className="lv-kicker mono reveal">{shopperSteps.kicker}</p>
           <Title id="shoppers-h" pre={shopperSteps.title.pre} em={shopperSteps.title.em} left />
           <p className="ss-lede reveal">{shopperSteps.text}</p>
-          <ol className="ss-steps" role="tablist" aria-label={shopperSteps.kicker}>
-            {steps.map((s, i) => (
-              <li key={s.n}>
-                <button type="button" role="tab" aria-selected={cur === i} className={cur === i ? 'is-on' : ''} onClick={() => setCur(i)}>
-                  <span className="ss-n mono">{s.n}</span>
-                  <span className="ss-t">{s.t}</span>
-                  <i className="ss-bar" aria-hidden="true"><b key={`${cur}-${paused}`} /></i>
-                </button>
-              </li>
-            ))}
+          <h3 className="lv-kicker mono ss-label">{shopperSteps.stepsLabel}</h3>
+          <ol className="ss-steps">
+            {steps.map((s) => (<li key={s.n}><span className="ss-n mono">{s.n}</span><span className="ss-t">{s.t}</span></li>))}
           </ol>
-          <ul className="ss-points">
-            {shopperSteps.points.map(([n, t, d]) => (<li key={n}><b>{t}</b><span>{d}</span></li>))}
-          </ul>
+          <h3 className="lv-kicker mono ss-label">{shopperSteps.pointsLabel}</h3>
+          <PointCards inView={inView} />
         </div>
-        <div className="ss-stage" aria-live="polite">
-          <div className="ss-phone">
-            <span className="ss-phone__cam" aria-hidden="true" />
-            {steps.map((s, i) => (
-              <img key={s.n} src={s.img} alt={i === cur ? s.alt : ''} aria-hidden={i !== cur} width={848} height={1264} loading="lazy" className={i === cur ? 'is-on' : ''} />
-            ))}
-            <span className="ss-phone__chip mono">{steps[cur].n} · {steps[cur].t}</span>
-          </div>
-          <div className="ss-glow" aria-hidden="true" />
-        </div>
+        <figure className="ss-stage">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcSet="/assets/img/solutions/shopper-flow.png" />
+            <img src="/assets/img/solutions/shopper-flow.gif" alt={shopperSteps.alt} width={420} height={862} loading="lazy" />
+          </picture>
+        </figure>
       </div>
     </LiveBand>
   )
@@ -312,13 +348,15 @@ const MIXES: GarmentMix[] = ['western', 'saree', 'ethnic']
 const roiPlans: RoiPlan[] = plans.map(({ id, name, monthly, credits, topUp, walletCap }) => ({ id, name, monthly, credits, topUp, walletCap }))
 const money = (n: number, d = 2) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 
-/** "Credits wallet": what a credit buys, plus the top-up calculator (plan × pack = total). */
+/** "Credits wallet": what a credit buys, plus the top-up carousel: one slide for each plan, moving on by itself. */
 export function CreditsWallet() {
-  const [planId, setPlanId] = useState<'free' | 'growth' | 'pro'>('growth')
-  const [pack, setPack] = useState(100)
-  const p = plans.find((x) => x.id === planId)!
-  const packs = CW.topUp.packs.filter((n) => p.walletCap === null || n <= p.walletCap)
-  const n = packs.includes(pack) ? pack : packs[packs.length - 1]
+  const [at, setAt] = useState(0)
+  const [held, setHeld] = useState(false) // the pointer or the keyboard is on it
+  useEffect(() => {
+    if (held || prefersReducedMotion()) return
+    const t = window.setTimeout(() => setAt((n) => (n + 1) % plans.length), 3500)
+    return () => window.clearTimeout(t)
+  }, [at, held])
   return (
     <LiveBand id="credits" tone="light" kicker={CW.kicker} title={CW.title} intro={CW.text}>
       <p className="mono lv-sub reveal">{CW.buys}</p>
@@ -326,41 +364,47 @@ export function CreditsWallet() {
         {MIXES.map((m) => (
           <div key={m} className="pt-credits__card reveal">
             <p className="pt-credits__n">{creditsPerTryOn[m]}</p>
-            <p className="mono pt-muted">{CW.perImage(creditsPerTryOn[m])}</p>
+            <p className="mono pt-muted">{CW.perImage}</p>
             <h3>{CW.mixNames[m]}</h3>
           </div>
         ))}
       </div>
-      <div className="lv-topup reveal">
-        <div>
-          <p className="mono lv-tag">{CW.topUp.kicker}</p>
-          <h3>{CW.topUp.title}</h3>
-          <p>{CW.topUp.text(money(p.topUp, 3).replace(/0$/, ''), p.name)}</p>
-          <p className="mono lv-note">{CW.topUp.wallet}</p>
+      <div className="lv-topup reveal" onMouseEnter={() => setHeld(true)} onMouseLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+        <div className="lv-topup__head">
+          <div>
+            <p className="mono lv-tag">{CW.topUp.kicker}</p>
+            <h3>{CW.topUp.title}</h3>
+            <p>{CW.topUp.text(money(plans[at].topUp, 3).replace(/0$/, ''), plans[at].name)}</p>
+          </div>
+          <div className="lv-topup__plans" role="group" aria-label={CW.topUp.planLabel}>
+            {plans.map((x, i) => (
+              <button key={x.id} type="button" aria-pressed={at === i} onClick={() => setAt(i)}>
+                <b>{x.name}</b><span>{money(x.topUp, 3).replace(/0$/, '')} / credit</span>
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="lv-topup__calc">
-          <div className="seg" role="radiogroup" aria-label={CW.topUp.planLabel}>
-            {plans.map((x) => (
-              <label key={x.id} className={`seg__opt ${planId === x.id ? 'is-on' : ''}`}>
-                <input type="radio" name="topup-plan" checked={planId === x.id} onChange={() => setPlanId(x.id)} />{x.name} · {money(x.topUp, 3).replace(/0$/, '')}
-              </label>
-            ))}
-          </div>
-          <div className="lv-packs" role="radiogroup" aria-label={CW.topUp.packLabel}>
-            {CW.topUp.packs.map((k) => (
-              <button key={k} type="button" role="radio" aria-checked={n === k} className={n === k ? 'is-on' : ''} disabled={!packs.includes(k)} onClick={() => setPack(k)}>{k.toLocaleString('en-US')}</button>
-            ))}
-          </div>
-          <p className="lv-topup__total"><span className="mono">{CW.topUp.total}</span><b>{money(n * p.topUp)}</b></p>
-          <Pill href={SHOPIFY_URL}>{CW.topUp.get(n.toLocaleString('en-US'))}</Pill>
-          <p className="mono lv-note">{CW.topUp.note}</p>
+        <ul className="lv-packcards">
+          {CW.topUp.packs.filter((k) => plans[at].walletCap === null || k <= plans[at].walletCap!).map((k) => (
+            <li key={k}>
+              <p className="lv-packcards__n"><b>{k.toLocaleString('en-US')}</b> credits</p>
+              <p className="lv-packcards__price" key={plans[at].id}>{money(k * plans[at].topUp)}</p>
+              <dl>
+                {MIXES.map((m) => (<div key={m}><dt>{CW.mixNames[m]}</dt><dd>{Math.floor(k / creditsPerTryOn[m]).toLocaleString('en-US')} looks</dd></div>))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+        <div className="lv-topup__foot">
+          <p className="mono lv-note">{CW.topUp.wallet}<br />{CW.topUp.note}</p>
+          <Pill href={SHOPIFY_URL}>{CW.topUp.getAny}</Pill>
         </div>
       </div>
     </LiveBand>
   )
 }
 
-/** "How credits work" with the illustrative wallet card, then "Estimate your credits" (a number box, no slider). */
+/** "How credits work": heading and steps on the left, calculator on the right (number box, no slider). */
 export function CreditsHow() {
   const { show } = useAccess()
   const [tryOns, setTryOns] = useState(40)
@@ -369,59 +413,52 @@ export function CreditsHow() {
     const need = tryOns * creditsPerTryOn[mix]
     try { return { need, ...pickPlan(need, roiPlans) } } catch { return null }
   }, [tryOns, mix])
-  const w = CH.wallet
   return (
-    <LiveBand id="credits-how" tone="white" kicker={CH.kicker} title={CH.title} intro={CH.text}>
-      <div className="lv-how2">
-        <ol className="lv-how2__steps">
-          {CH.steps.map((s) => (
-            <li key={s.k} className="reveal"><p className="mono lv-tag">{s.k}{s.tag && <em> · {s.tag}</em>}</p><h3>{s.t}</h3><p>{s.d}</p></li>
-          ))}
-        </ol>
-        <aside className="lv-wallet reveal" aria-label={w.title}>
-          <p className="mono">{w.title} · {w.plan}</p>
-          <p className="lv-wallet__n"><b>{w.left}</b> / {w.of}</p>
-          <p>{w.leftLabel}</p>
-          <i className="lv-wallet__bar"><span style={{ width: `${(w.left / w.of) * 100}%` }} /></i>
-          <p className="mono">{w.made}</p>
-          <p className="mono">{w.extra}</p>
-          <p className="mono lv-note">{w.note}</p>
-        </aside>
+    <LiveBand id="credits-how" tone="white">
+      <div className="cx-grid">
+      <div className="cx-copy">
+      <p className="lv-kicker mono">{CH.kicker}</p>
+      <h2 id="credits-how-h" className="pt-title pt-title--left">{CH.title.pre} <em>{CH.title.em}</em></h2>
+      <p className="cx-lede">{CH.text}</p>
+      <ol className="cx-steps">
+        {CH.steps.map((s, n) => (
+          <li key={s.k}><span>{n + 1}</span><div><h3>{s.t}</h3><p>{s.d}</p></div></li>
+        ))}
+      </ol>
+      <p className="cx-note">{CE.text}</p>
       </div>
 
-      <div className="lv-est reveal" id="credits-estimate">
-        <div>
-          <h3 className="h3">{CE.title}</h3>
-          <label className="lv-est__field">
-            <span>{CE.ask}</span>
-            <span className="lv-est__box">
-              <button type="button" aria-label="Fewer try-ons" onClick={() => setTryOns((n) => Math.max(0, n - 10))}>−</button>
-              <input type="text" inputMode="numeric" value={tryOns} aria-label={CE.unit}
-                onChange={(e) => { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); setTryOns(Number.isFinite(v) ? Math.min(v, 100000) : 0) }} />
-              <button type="button" aria-label="More try-ons" onClick={() => setTryOns((n) => Math.min(100000, n + 10))}>+</button>
-            </span>
-            <span className="mono">{CE.unit}</span>
-          </label>
-          <fieldset className="lv-est__mix">
-            <legend className="mono">{CE.mostly}</legend>
-            <div className="seg">
-              {(['western', 'ethnic', 'saree'] as GarmentMix[]).map((m) => (
-                <label key={m} className={`seg__opt ${mix === m ? 'is-on' : ''}`}><input type="radio" name="est-mix" checked={mix === m} onChange={() => setMix(m)} />{CE.options[m]}</label>
-              ))}
-            </div>
-          </fieldset>
-          <p className="lv-note">{CE.text}</p>
+      <div className="cx-calc" id="credits-estimate">
+        <h3>{CE.title}</h3>
+        <div className="cx-row">
+          <label htmlFor="cx-tryons">{CE.ask}</label>
+          <div className="cx-box">
+            <button type="button" aria-label="Fewer try-ons" onClick={() => setTryOns((n) => Math.max(0, n - 10))}>−</button>
+            <input id="cx-tryons" type="text" inputMode="numeric" value={tryOns}
+              onChange={(e) => { const v = parseInt(e.target.value.replace(/\D/g, ''), 10); setTryOns(Number.isFinite(v) ? Math.min(v, 100000) : 0) }} />
+            <button type="button" aria-label="More try-ons" onClick={() => setTryOns((n) => Math.min(100000, n + 10))}>+</button>
+          </div>
         </div>
-        <div className="lv-est__out" aria-live="polite">
-          <p className="mono">{CE.cost}</p>
-          <p className="lv-est__cost">{est ? money(est.cost) : '—'}</p>
-          <dl>
-            <div><dt>{CE.plan}</dt><dd>{est ? est.plan.name : enterprise.name}</dd></div>
-            <div><dt>{CE.included}</dt><dd>{est ? est.plan.credits : '—'}</dd></div>
-            <div><dt>{CE.extra}</dt><dd>{est ? est.overage.toLocaleString('en-US') : '—'}</dd></div>
-          </dl>
-          <Pill light onClick={() => show()}>{CE.demo}</Pill>
+        <fieldset className="cx-mix">
+          <legend className="sr-only">{CE.mostly}</legend>
+          {(['western', 'ethnic', 'saree'] as GarmentMix[]).map((m) => (
+            <label key={m} className={mix === m ? 'is-on' : ''}>
+              <input type="radio" name="est-mix" checked={mix === m} onChange={() => setMix(m)} />
+              <b>{CW.mixNames[m]}</b><small>{creditsPerTryOn[m]} credits</small>
+            </label>
+          ))}
+        </fieldset>
+        <div className="cx-out" aria-live="polite">
+          <p>{CE.cost}</p>
+          <b>{est ? money(est.cost) : '—'}</b>
         </div>
+        <dl className="cx-facts">
+          <div><dt>{CE.plan}</dt><dd>{est ? est.plan.name : enterprise.name}</dd></div>
+          <div><dt>{CE.included}</dt><dd>{est ? est.plan.credits : '—'}</dd></div>
+          <div><dt>{CE.extra}</dt><dd>{est ? est.overage.toLocaleString('en-US') : '—'}</dd></div>
+        </dl>
+        <Pill onClick={() => show()}>{CE.demo}</Pill>
+      </div>
       </div>
     </LiveBand>
   )
@@ -451,8 +488,8 @@ export function ExperienceCenter() {
           <p className="lv-kicker mono reveal">{EC.kicker}</p>
           <Title id="experience-center-h" pre={EC.title.pre} em={EC.title.em} left />
           <p className="reveal">{EC.text}</p>
-          <ul className="pt-sol__list">{EC.points.map((p) => <li key={p} className="reveal">{p}</li>)}</ul>
-          <div className="pt-sol__cta reveal"><Pill light onClick={() => show('size-recommendation')}>{EC.cta}</Pill><button type="button" className="pt-link" onClick={() => show('size-recommendation')}>{EC.demo} →</button></div>
+          <ul className="pt-sol__list">{EC.points.map(([t, d]) => <li key={t} className="reveal"><b>{t}</b>{d}</li>)}</ul>
+          <div className="pt-sol__cta reveal"><Pill light onClick={() => show('size-recommendation')}>{EC.cta}</Pill></div>
         </div>
       </div>
     </LiveBand>
@@ -461,7 +498,7 @@ export function ExperienceCenter() {
 
 /** "Size chart · fit guidance: See it on you. Know your size." */
 export function KnowSize() {
-  const look = lookBySlug('skirt')
+  const { show } = useAccess()
   return (
     <LiveBand id="size-chart" tone="white" className="lv-size">
       <div className="lv-split lv-split--flip">
@@ -472,16 +509,15 @@ export function KnowSize() {
           <div className="lv-points lv-points--stack">
             {KS.points.map(([t, d]) => (<article key={t} className="reveal"><h3>{t}</h3><p>{d}</p></article>))}
           </div>
-          <div className="pt-sol__cta reveal"><Pill to="/solutions#merchant-controls">{KS.cta}</Pill></div>
+          <div className="pt-sol__cta reveal"><Pill onClick={() => show('size-recommendation')}>{KS.cta}</Pill></div>
         </div>
-        <aside className="lv-sizecard reveal">
-          <p className="mono">{KS.card.title}</p>
-          <img src={look.tryon} alt={`${look.title} try-on`} width={424} height={632} loading="lazy" />
-          <p className="mono lv-tag">{KS.card.tryOn}</p>
-          <p>{KS.card.from}</p>
-          <div className="lv-sizecard__row">{KS.card.sizes.map((s) => <span key={s} className={s === KS.card.pick ? 'is-on' : ''}>{s}</span>)}</div>
-          <p className="mono lv-note">{KS.card.note}</p>
-        </aside>
+        <figure className="lv-sizeflow reveal">
+          <picture>
+            <source media="(prefers-reduced-motion: reduce)" srcSet="/assets/img/solutions/size-chart-flow.png" />
+            <img src="/assets/img/solutions/size-chart-flow.gif" alt={KS.alt} width={720} height={864} loading="lazy" />
+          </picture>
+          <figcaption>{KS.note}</figcaption>
+        </figure>
       </div>
     </LiveBand>
   )

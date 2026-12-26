@@ -41,7 +41,7 @@ function IntegrationsHero({ onDemo }: { onDemo: () => void }) {
             <Pill href={SHOPIFY_URL}>{cta.install}</Pill>
             <Pill light onClick={onDemo}>{cta.demo}</Pill>
           </div>
-          <div className="int-hero__proof"><span className="int-hero__pulse" /> Live on Shopify <b /> WhatsApp, email & automation</div>
+          <div className="int-hero__proof"><span className="int-hero__pulse" /> {P.live}</div>
         </div>
         <PageScene kind="hub" data={{ images: LEADS, tools: TOOLS }} label={P.sceneLabel} fallback={
         <div className="int-scene int-scene--phone" aria-label="Three-dimensional animation of a fashion shopping app with floating product cards" role="img">
@@ -110,8 +110,8 @@ function Reminders() {
       <div className="wrap int-rem__new-wrap">
         <header className="int-rem__new-head">
           <div>
-            <p className="int-rem__eyebrow mono">CUSTOMER JOURNEY / AUTOMATED FOLLOW-UP</p>
-            <h2 id="int-rem-title">WhatsApp or email.<br /><em>They come back for the look.</em></h2>
+            <p className="int-rem__eyebrow mono">{RM.eyebrow}</p>
+            <h2 id="int-rem-title">{RM.pre}<br /><em>{RM.em}</em></h2>
             <p>{RM.intro}</p>
           </div>
           <div className="int-rem__new-switch"><span className="mono">CHANNEL</span><Tabs idBase="rem" label={RM.channelLabel} value={ch} onChange={setCh} className="tabs--pill" items={[{ id: 'whatsapp', label: RM.channels.whatsapp }, { id: 'email', label: RM.channels.email }]} /></div>

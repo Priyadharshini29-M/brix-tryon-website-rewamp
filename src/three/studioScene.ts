@@ -1,7 +1,7 @@
 /**
  * AI Studio in 3D (sections/AiStudio.tsx), after the owner's reference (pin.it/64Yra9Sw0, 2026-12-15): a white phone
  * hangs in a bright studio and swings slowly from side to side. A shopping app is on its screen, its cards lift off
- * the glass, and a woman and a man step out in casuals. Four products float around them. Choosing one sends it onto
+ * the glass, and a woman and a man step out in casuals. Three products float around them. Choosing one sends it onto
  * them: it dissolves into the new outfit, which spreads softly from head to toe; then the product floats beside the
  * phone again to compare, and the others move round the ring. The infographic is a pair of finished product posters.
  *
@@ -68,7 +68,7 @@ interface PartDef {
   amp: number
   cloth?: boolean
 }
-interface FlowDef { looks: [string, string]; parts: PartDef[]; /** it lands whole (sunglasses); the rest dissolves into the outfit */ lands?: boolean }
+interface FlowDef { looks: [string, string]; parts: PartDef[] }
 
 const FLOWS: FlowDef[] = [
   {
@@ -86,12 +86,18 @@ const FLOWS: FlowDef[] = [
       { src: 'ghost-jumpsuit', who: 0, at: [62, 162, 84, -4], worn: [192, 658.2, 263.7], amp: 0.2, cloth: true },
     ],
   },
-  { looks: ['w-casual-wear', 'm-sportswear'], lands: true, parts: [{ src: 'real-sunglasses', who: 0, at: [120, 155, 232, -6], worn: [196, 101, 98], amp: 0.06 }] },
   {
     looks: ['w-skirt', 'm-hoodie'],
     parts: [
       { src: 'poster-0', who: 0, poster: true, at: [57, 140, 120, 4], worn: [190, 640, 150], amp: 0 },
       { src: 'poster-1', who: 1, poster: true, at: [184, 168, 120, -3], worn: [200, 400, 150], amp: 0 },
+    ],
+  },
+  {
+    looks: ['w-sharara', 'm-veshti'],
+    parts: [
+      { src: 'flat-veshti', who: 1, at: [178, 158, 94, 6], worn: [207, 623, 353], amp: 0.2, cloth: true },
+      { src: 'flat-sharara', who: 0, at: [66, 162, 104, -5], worn: [194, 686, 377], amp: 0.2, cloth: true },
     ],
   },
 ]
@@ -245,7 +251,7 @@ const rounded = (w: number, h: number, r: number) => {
 }
 
 export async function createStudioScene({ canvas, dir, low, still, names, notes, app, posters, onCards, onLost }: Options): Promise<StudioScene> {
-  const cutouts = new Set([...FLOWS.flatMap((f) => [...f.looks.map((l) => `look-${l}`), ...f.parts.filter((p) => !p.poster).map((p) => p.src)]), 'worn-sunglasses'])
+  const cutouts = new Set([...FLOWS.flatMap((f) => [...f.looks.map((l) => `look-${l}`), ...f.parts.filter((p) => !p.poster).map((p) => p.src)])])
   const images = new Map<string, HTMLImageElement>()
   const font = getComputedStyle(document.body).fontFamily, serif = getComputedStyle(document.body).getPropertyValue('--serif').trim() || 'serif'
   await Promise.all([
@@ -285,8 +291,8 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
   // things are drawn back to front, each over the last: a raised surface never pokes through its neighbour
   const over = (m: Mesh) => { m.onBeforeRender = (r) => { r.state.buffers.depth.setMask(true); r.clearDepth() }; return m }
 
-  /* the looks: plain, and with what lands on them (sunglasses) */
-  const paint = (look: string, extra?: (g: CanvasRenderingContext2D) => void) => {
+  /* the looks */
+  const paint = (look: string) => {
     const c = document.createElement('canvas')
     c.width = 576
     c.height = 1404
@@ -295,18 +301,12 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
     g.scale(c.width / FW, c.height / MH)
     g.translate((FW - MW) / 2, 0)
     g.drawImage(images.get(`look-${look}`)!, 0, 0, MW, MH)
-    extra?.(g)
     return c
   }
-  const glasses = (g: CanvasRenderingContext2D) => {
-    const m = images.get('worn-sunglasses')!
-    const [x, y, w] = FLOWS[2].parts[0].worn, h = (w * m.naturalHeight) / m.naturalWidth
-    g.drawImage(m, x - w / 2, y - h / 2, w, h)
-  }
-  const looks = FLOWS.map((f, i) => f.looks.map((name, who) => {
-    const plain = paint(name), extra = i === 2 && who === 0 ? glasses : null
+  const looks = FLOWS.map((f) => f.looks.map((name) => {
+    const plain = paint(name)
     const map = photo(plain)
-    return { map, full: extra ? photo(paint(name, extra)) : map, h: keep(reliefMap(plain, 2)) }
+    return { map, h: keep(reliefMap(plain, 2)) }
   }))
 
   /* ---- the room: a bright, seamless studio ---- */
@@ -380,7 +380,7 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
     g.restore()
   }
   const HEART = 'M12 20s-7-4.500-7-10a4 4 0 0 1 7-2.600A4 4 0 0 1 19 10c0 5.500-7 10-7 10z', BAG = 'M5 8h14l-1 12H6zM9 8V6.500a3 3 0 0 1 6 0V8'
-  const SHOP = ['ghost-shirt', 'ghost-jumpsuit', 'flat-tee', 'real-sunglasses', 'flat-top', 'flat-trousers']
+  const SHOP = ['ghost-shirt', 'ghost-jumpsuit', 'flat-tee', 'ghost-shirt', 'flat-top', 'flat-trousers']
 
   /* the shopping app on the screen */
   const [uiCanvas, ui] = canvasOf(366, 776, 2.5)
@@ -436,7 +436,7 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
   /* cards that have lifted off the glass, over the edges of the phone: source, x, y, z, width, height */
   const lifted = ([
     ['ghost-shirt', -226, 108, 84, 132, 190], ['ghost-jumpsuit', 228, 66, 62, 116, 172],
-    ['flat-tee', -218, -150, 120, 112, 136], ['real-sunglasses', 232, -168, 104, 118, 112],
+    ['flat-tee', -218, -150, 120, 112, 136],
   ] as [string, number, number, number, number, number][]).map(([src, x, y, z, w, h], i) => {
     const [c, g] = canvasOf(w, h, 3)
     box(g, 0, 0, w, h, 14, '#fff')
@@ -559,7 +559,7 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
 
   /* ---- the woman and the man, stepping out of it ---- */
   const people = PEOPLE.map((at, who) => {
-    const first = looks[3][who], mat = relief(first.full, first.h, (0.13 * MW) / FW, MH / FW), order = who === 0 ? 26 : 20 // she stands in front
+    const first = looks[2][who], mat = relief(first.map, first.h, (0.13 * MW) / FW, MH / FW), order = who === 0 ? 26 : 20 // she stands in front
     const model = over(new Mesh(keep(new PlaneGeometry(1, 1, low ? 64 : 110, low ? 170 : 270)), mat))
     model.renderOrder = order
     const contact = new Mesh(flat, soft(ROUND_SHADOW))
@@ -624,18 +624,18 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
   const placeOf = (i: number): Pose => {
     const n = on < 0 ? (i + 1) % N : (i - on + N) % N, front = n < 2
     const a = [0.61, 2.53, 3.75, 5.67][n], pw = (frameSize().h * 390) / 800, side = (W - pw) / 2
-    const x = pw / 2 + side * (tall ? (front ? 0.05 : 0.2) : front ? (i === 3 && n === 0 ? 0.41 : 0.33) : 0.76), z = Math.sin(a) * RZ, k = (D - z) / D
+    const x = pw / 2 + side * (tall ? (front ? 0.05 : 0.2) : front ? (i === 2 && n === 0 ? 0.41 : 0.33) : 0.76), z = Math.sin(a) * RZ, k = (D - z) / D
     const high = (n === 0 ? 0.43 : front ? 0.35 : 0.26) * (tall ? 0.52 : 1), wide = tall ? (n === 0 ? 0.31 : 0.25) : n === 0 ? 0.185 : front ? 0.15 : 0.13
-    const scale = Math.min((high * H) / BH, (wide * W) / BW) * (i === 3 && n === 0 && !tall ? 1.26 : 1)
+    const scale = Math.min((high * H) / BH, (wide * W) / BW) * (i === 2 && n === 0 && !tall ? 1.26 : 1)
     // its name must stay above the bar at the bottom
-    const y = Math.min((tall ? (front ? 0.6 : 0.33) : front ? 0.655 : on === 3 && n === 3 ? 0.27 : 0.385) * H, H - (tall ? 250 : 172) - (BH * scale) / 2)
+    const y = Math.min((tall ? (front ? 0.6 : 0.33) : front ? 0.655 : 0.385) * H, H - (tall ? 250 : 172) - (BH * scale) / 2)
     return { a, r: (x * k) / Math.abs(Math.cos(a)), y: (0.5 * H - y) * k, s: scale * k }
   }
 
   function draw(dt: number) {
-    const f = on >= 0 ? FLOWS[on] : null, lands = !!f?.lands
-    const land = lands ? 1.95 : 1.65 // seconds until the product is on the model
-    const wipe = f ? (lands ? ease(t, 0.4, 1.7) : ease(t, 0.75, 2.15)) : 1
+    const f = on >= 0 ? FLOWS[on] : null
+    const land = 1.65 // seconds until the product is on the model
+    const wipe = f ? ease(t, 0.75, 2.15) : 1
     const refill = 2.35
 
     /* phone and model turn together, on their own and towards the pointer */
@@ -672,10 +672,10 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
       p.mat.uniforms.uFloor.value = edge // what does not fit in the screen ends at its lower edge
       if (f) {
         const l = looks[on][who], u = p.mat.uniforms
-        u.tA.value = p.worn.full
+        u.tA.value = p.worn.map
         u.hA.value = p.worn.h
         u.tB.value = l.map
-        u.tX.value = l.full
+        u.tX.value = l.map
         u.hB.value = l.h
         u.uWipe.value = 1.06 - wipe * 1.12
         u.uExtra.value = ease(t, land + 0.02, land + 0.3)
@@ -727,8 +727,8 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
             full = mix(0.7, 1, q.o)
           } else {
             q.w = ease(t, 0.15 + lag, land + lag * 0.3)
-            // it dissolves into the new outfit just before it arrives; sunglasses land whole
-            q.o = mix(q.o0, 1, ease(t, 0, 0.4)) * (1 - (lands ? ease(t, land + 0.08, land + 0.34) : ease(t, land - 0.95 + lag, land - 0.4 + lag)))
+            // it dissolves into the new outfit just before it arrives
+            q.o = mix(q.o0, 1, ease(t, 0, 0.4)) * (1 - ease(t, land - 0.95 + lag, land - 0.4 + lag))
           }
         } else {
           // a product that was on its way goes back; one already worn appears in its place
@@ -739,7 +739,7 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
         const lx = (d.at[0] - BW / 2) * s, ly = (BH / 2 - d.at[1]) * s + Math.sin(clock * 1.2 + i * 2 + ci) * 5 * calm, lz = (i - (c.parts.length - 1) / 2) * 30 * s
         const m = onModel(d.who, d.worn[0], d.worn[1], d.src.startsWith('ghost') ? 5 : 60)
         const px = mix(x + lx * gc + lz * gs, m.x, w), py = mix(y + ly, m.y, w) + air * 34, pz = mix(z - lx * gs + lz * gc, m.z, w) + air * 190
-        const size = mix(d.at[2] * s * full, d.worn[2] * people[d.who].k * (FLOWS[ci].lands ? 1 : 0.42), w), dirn = x > 0 ? -1 : 1
+        const size = mix(d.at[2] * s * full, d.worn[2] * people[d.who].k * 0.42, w), dirn = x > 0 ? -1 : 1
         q.part.visible = q.o > 0.01
         q.part.position.set(px, py, pz)
         q.part.scale.setScalar(size)
@@ -765,7 +765,7 @@ export async function createStudioScene({ canvas, dir, low, still, names, notes,
       v.set(x, y, z).project(camera)
       const px = (D / (D - z)) * s
       const sx = ((v.x + 1) / 2) * W
-      spots.push({ x: tall ? Math.max(62, Math.min(W - 62, sx)) : sx, y: ((1 - v.y) / 2) * H, w: BW * px, h: BH * px * (ci === 2 ? 0.42 : 1), o: seen * (1 - Math.sin(Math.PI * go)) })
+      spots.push({ x: tall ? Math.max(62, Math.min(W - 62, sx)) : sx, y: ((1 - v.y) / 2) * H, w: BW * px, h: BH * px, o: seen * (1 - Math.sin(Math.PI * go)) })
     })
 
     onCards(spots)

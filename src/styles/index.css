@@ -6,8 +6,6 @@
 @import './flow.css';
 @import './pages-pt.css';
 @import './hero-morph.css';
-@import './twin.css';
-@import './accessories.css';
 @import './ai-studio.css';
 @import './every-garment.css';
 @import './phone-stage.css';
@@ -19,3 +17,4 @@
 @import './live.css';
 @import './responsive.css';
 @import './page-3d.css';
+@import './type.css';

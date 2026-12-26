@@ -74,8 +74,6 @@ export const formText = {
 export const demoModal = {
   label: 'Book a demo',
   close: 'Close',
-  kicker: '15-minute demo',
-  title: { pre: 'See the leads Brix could bring', em: 'your', post: 'store.' },
 }
 
 /* ---------- carried over from tryon.thebrix.io, word for word ---------- */

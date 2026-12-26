@@ -16,19 +16,19 @@ export const demoPage = {
 }
 
 export const demoForm = {
-  interested: 'What are you interested in?',
-  business: 'Your business',
+  heading: 'Book a demo',
+  interested: 'Interested in',
+  select: 'Select',
+  business: 'Business type',
   firstName: 'First name',
   lastName: 'Last name',
-  email: { label: 'Work email', placeholder: 'you@store.com' },
+  email: { label: 'Email', placeholder: 'you@store.com' },
   phone: 'Phone',
   phonePlaceholder: '+91 98765 43210',
   company: 'Company',
   companyPlaceholder: 'Your store name',
-  shop: { label: 'Shop URL (optional)', placeholder: 'your-store.com' },
-  message: 'Message (optional)',
-  submit: 'Book my 15-minute demo',
-  privacy: 'Your details are only used to contact you about Brix-Tryon.',
+  shop: { label: 'Shop URL', placeholder: 'your-store.com' },
+  message: 'Message',
+  submit: 'Book demo',
   ok: { title: 'Thanks, we’ll be in touch.', text: 'We’ll message you within one working day to pick a 15-minute slot.' },
-  about: { pre: 'Tell us', em: 'about you', text: 'We’ll show the try-on and lead capture on your own products, in 15 minutes.' },
 }

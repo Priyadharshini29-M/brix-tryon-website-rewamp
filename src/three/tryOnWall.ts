@@ -31,7 +31,7 @@ interface Options {
   onLost?: () => void
 }
 
-const SANS = 'Geist, "Segoe UI", sans-serif'
+const SANS = 'Inter, "Segoe UI", sans-serif'
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const smooth = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t) }
 const mix = (a: number, b: number, t: number) => a + (b - a) * t
@@ -241,7 +241,7 @@ const EYE = 1.46
 export async function createTryOnWall(opt: Options): Promise<PageScene & { pick(x: number, y: number, press: boolean): boolean }> {
   const { wall: data, canvas, frame, low, onTags, onFront, onLost } = opt
   const [photos, first] = await Promise.all([Promise.all(data.items.map((i) => loadImage(i.garment))), loadImage(data.start)])
-  await Promise.all(['600 40px Geist', '400 60px "Instrument Serif"'].map((f) => document.fonts?.load(f))).catch(() => [])
+  await Promise.all(['600 40px Inter', 'italic 400 60px Inter'].map((f) => document.fonts?.load(f))).catch(() => [])
 
   const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, low ? 1.5 : 1.8))

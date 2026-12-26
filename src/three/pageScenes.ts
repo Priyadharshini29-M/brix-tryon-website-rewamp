@@ -42,7 +42,7 @@ interface Options extends PageSceneData {
   onLost?: () => void
 }
 
-const SANS = 'Geist, "Segoe UI", sans-serif'
+const SANS = 'Inter, "Segoe UI", sans-serif'
 const LOGO = '/assets/img/logo/brix-tryon-wordmark.png'
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v))
 const smooth = (v: number) => { const t = clamp01(v); return t * t * (3 - 2 * t) }
@@ -431,7 +431,7 @@ function clock({ root, low, imgs, tex, blob }: Kit): Built {
 export async function createPageScene(opt: Options): Promise<PageScene> {
   const { canvas, frame, low, kind, onLost } = opt
   const [logo, ...imgs] = await Promise.all([LOGO, ...opt.images].map(loadImage))
-  await document.fonts?.load('600 40px Geist').catch(() => [])
+  await document.fonts?.load('600 40px Inter').catch(() => [])
 
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' })
   renderer.setClearColor(0x000000, 0)

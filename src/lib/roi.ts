@@ -6,8 +6,11 @@ export type RoiInputs = {
   aov: number // USD average order value
   returnRate: number // % of orders returned
   tryOnShare: number // % of visitors who try on
+  sizeShare: number // % of try-on shoppers who get a size recommendation
+  emailShare: number // % of try-on shoppers who leave an email and get a reminder
+  reminderRate: number // % of those reminders that become an order (estimate)
   lift: number // % conversion lift for try-on shoppers (estimate)
-  returnReduction: number // % fewer returns on try-on orders (estimate)
+  returnReduction: number // % fewer returns on orders with a size recommendation (estimate)
   creditsPerTryOn: number
 }
 
@@ -15,6 +18,8 @@ export type RoiPlan = { id: string; name: string; monthly: number; credits: numb
 
 export type RoiResult = {
   tryOns: number
+  sizeRecommendations: number
+  emailsSent: number
   creditsNeeded: number
   plan: RoiPlan
   overageCredits: number
@@ -54,14 +59,20 @@ export function calculateRoi(input: RoiInputs, plans: RoiPlan[]): RoiResult {
   const { plan, overage, cost } = pickPlan(creditsNeeded, plans)
 
   const baseOrders = tryOns * pct(input.convRate)
-  const extraOrders = baseOrders * pct(input.lift)
+  const share = (v: number) => Math.min(1, pct(v))
+  const sizeRecommendations = Math.round(tryOns * share(input.sizeShare))
+  const emailsSent = Math.round(tryOns * share(input.emailShare))
+  // more orders on the spot, plus the ones a reminder email brings back
+  const extraOrders = baseOrders * pct(input.lift) + emailsSent * share(input.reminderRate)
   const extraRevenue = extraOrders * aov
-  const returnsAvoided = (baseOrders + extraOrders) * pct(input.returnRate) * Math.min(1, pct(input.returnReduction))
+  const returnsAvoided = (baseOrders + extraOrders) * share(input.sizeShare) * pct(input.returnRate) * share(input.returnReduction)
   const returnSavings = returnsAvoided * aov
   const monthlyGain = extraRevenue + returnSavings
 
   return {
     tryOns,
+    sizeRecommendations,
+    emailsSent,
     creditsNeeded,
     plan,
     overageCredits: overage,

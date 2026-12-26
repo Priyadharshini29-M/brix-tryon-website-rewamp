@@ -19,17 +19,19 @@ export const integrationItems: IntegrationItem[] = [
 
 export const integrationsPage = {
   pill: 'Integrations',
-  title: { pre: 'Your leads,', em: 'in the tools you use' },
+  title: { pre: 'From Try-On', em: 'to Follow-Up.' },
   meta: 'Integrations | Brix Try-On',
   sceneLabel: '3D animation: new leads leave Brix and arrive in Zapier, Klaviyo, Brevo, Interakt, WATI and AiSensy',
-  intro: 'Every shopper who tries on and leaves their number can go straight to your WhatsApp, email and automation tools. Live on Shopify today; WooCommerce and a standalone app are on the way.',
+  intro: 'Turn shopper interest into conversations. Send your try-on leads directly to the WhatsApp, email and marketing automation tools you already use.',
+  live: 'Live on Shopify. WooCommerce and a standalone app coming soon.',
   platforms: { pre: 'Shopify today.', em: 'More on the way' },
 
   card: { proTitle: 'Included in the Pro plan', pro: 'Pro', soon: 'Coming soon', recommended: 'Recommended' },
 
   reminders: {
-    pre: 'WhatsApp or email,', em: '30 minutes later',
-    intro: 'Shoppers who try a look and leave without buying get their own try-on photo back, with a link to the product. No manual follow-up.',
+    eyebrow: 'Customer journey · automated follow-ups',
+    pre: 'They Tried It On.', em: 'Give Them a Reason to Come Back.',
+    intro: 'Bring shoppers back with a personalised WhatsApp message or email featuring their virtual try-on photo and a direct link to shop the look. All on autopilot.',
     channelLabel: 'Reminder channel',
     channels: { whatsapp: 'WhatsApp', email: 'Email' },
     kicker: 'How the reminder works',

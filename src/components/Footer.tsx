@@ -163,8 +163,6 @@ export default function Footer() {
   const contact = pathname !== '/demo'
   return (
     <footer className="pt-foot">
-      {/* Home shows the brands higher up, as its 4th section */}
-      {pathname !== '/' && <TrustedBrands />}
       {contact && (
         <section className="pt-foot__contact dark-solid" aria-labelledby="touch-h">
           <div className="wrap pt-foot__contact-in">

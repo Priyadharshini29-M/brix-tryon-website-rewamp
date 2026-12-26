@@ -4,7 +4,6 @@
  * Drawn in three/studioScene.ts; a real button with the product's name lies over each floating product.
  * Plays on its own while in view. Choosing a product stops the autoplay but not the floating; pause stops both.
  * Reduced motion: no autoplay, no movement. Without WebGL: the model's photo, and the names as plain buttons.
- * The sunglasses are a real product photo (CC0; source in public/assets/img/ai-studio/CREDITS.md).
  */
 import { useEffect, useRef, useState } from 'react'
 import { hasWebGL, isTouch, prefersReducedMotion, QA } from '../lib/scene'
@@ -17,7 +16,7 @@ import type { StudioScene } from '../three/studioScene'
 
 const DIR = '/assets/img/ai-studio'
 const SECONDS = 8
-const LOOKS = ['w-crop-top', 'w-jumpsuit', 'w-casual-wear', 'w-skirt']
+const LOOKS = ['w-crop-top', 'w-jumpsuit', 'w-skirt', 'w-sharara']
 const N = LOOKS.length
 
 export default function AiStudio() {
@@ -43,7 +42,8 @@ export default function AiStudio() {
     if (!hasWebGL()) { setMode('photo'); return () => view.disconnect() }
     let off = false
     let run: IntersectionObserver | undefined
-    const onResize = () => engine.current?.resize()
+    // redraw at full sharpness whenever the scene changes size, not only when the window does
+    const sized = new ResizeObserver(() => engine.current?.resize())
     const near = new IntersectionObserver(async ([e]) => {
       if (!e.isIntersecting) return
       near.disconnect()
@@ -67,7 +67,7 @@ export default function AiStudio() {
         engine.current = s
         run = new IntersectionObserver(([v]) => s.setRunning(v.isIntersecting))
         run.observe(el)
-        window.addEventListener('resize', onResize)
+        sized.observe(canvas.current!.parentElement!)
         setMode('live')
       } catch (err) {
         console.error(err)
@@ -80,7 +80,7 @@ export default function AiStudio() {
       view.disconnect()
       near.disconnect()
       run?.disconnect()
-      window.removeEventListener('resize', onResize)
+      sized.disconnect()
       engine.current?.dispose()
       engine.current = null
     }

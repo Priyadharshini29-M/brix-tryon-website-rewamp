@@ -3,7 +3,10 @@ import { calculateRoi, pickPlan, type RoiInputs, type RoiPlan } from './roi'
 import { plans as sitePlans, roiDefaults, creditsPerTryOn } from '../data/content'
 
 const plans: RoiPlan[] = sitePlans.map(({ id, name, monthly, credits, topUp, walletCap }) => ({ id, name, monthly, credits, topUp, walletCap }))
-const base: RoiInputs = { ...roiDefaults, creditsPerTryOn: creditsPerTryOn[roiDefaults.mix] }
+const base: RoiInputs = {
+  ...roiDefaults, convRate: 2.5, tryOnShare: 4, sizeShare: 60, emailShare: 30, reminderRate: 1, lift: 20,
+  creditsPerTryOn: creditsPerTryOn[roiDefaults.mix],
+}
 
 describe('pickPlan', () => {
   it('stays on Free with extra credits while that is cheapest', () => {
@@ -47,12 +50,17 @@ describe('calculateRoi', () => {
     expect(r.creditsNeeded).toBe(2400)
     expect(r.plan.id).toBe('pro')
     expect(r.monthlyCost).toBeCloseTo(158.34, 2)
-    // base orders 30, extra 6 → $360; returns avoided (36 × 25% × 18%) = 1.62 → $97.20
-    expect(r.extraRevenue).toBeCloseTo(360, 2)
-    expect(r.returnSavings).toBeCloseTo(97.2, 2)
-    expect(r.monthlyGain).toBeCloseTo(457.2, 2)
-    expect(r.roiMultiple).toBeCloseTo(457.2 / 158.34, 4)
-    expect(r.paybackDays).toBeCloseTo((158.34 / 457.2) * 30, 4)
+    // 1,200 try-ons: 60% get a size, 30% leave an email
+    expect(r.sizeRecommendations).toBe(720)
+    expect(r.emailsSent).toBe(360)
+    // base orders 30, +6 from try-on, +3.6 from 360 emails at 1% → 9.6 orders, $576
+    expect(r.extraOrders).toBeCloseTo(9.6, 6)
+    expect(r.extraRevenue).toBeCloseTo(576, 2)
+    // returns avoided 39.6 × 60% × 25% × 18% = 1.0692 → $64.15
+    expect(r.returnSavings).toBeCloseTo(64.15, 2)
+    expect(r.monthlyGain).toBeCloseTo(640.15, 2)
+    expect(r.roiMultiple).toBeCloseTo(640.15 / 158.34, 3)
+    expect(r.paybackDays).toBeCloseTo((158.34 / 640.15) * 30, 3)
   })
 
   it('handles zero try-ons: free, no gain, no ROI', () => {

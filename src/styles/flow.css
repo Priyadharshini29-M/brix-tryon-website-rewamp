@@ -200,3 +200,52 @@
    so the section's text sits on a real light background (contrast checks, overscroll, and before WebGL starts) */
 body:has(.pt-twin) { background: var(--paper); }
 
+
+/* ---------- Merchant map v2: black stage, 3D Brix cube with orbiting rings, data packets flowing out to six tool cards. Black and white only. ---------- */
+.pt-map { background: #000; color: #fff; overflow: hidden; }
+.pt-map .pt-title, .pt-map .pt-title em { color: #fff; text-shadow: none; }
+.pt-map__grid { perspective: 1500px; }
+.pt-map__col { transform-style: preserve-3d; }
+.pt-map__col:first-child { transform: rotateY(9deg); transform-origin: 100% 50%; }
+.pt-map__col:last-child { transform: rotateY(-9deg); transform-origin: 0 50%; }
+.pt-map .pt-map__card { background: #000; border: 1px solid #fff; box-shadow: none; color: #fff; transition: translate .35s var(--ease), background .25s, color .25s; }
+.pt-map .pt-map__card h3 { color: inherit; }
+.pt-map .pt-map__card p { color: inherit; }
+.pt-map .pt-map__icon { background: #fff; color: #000; }
+.pt-map .pt-map__card:hover { translate: 0 -4px 36px; background: #fff; color: #000; }
+.pt-map .pt-map__card:hover .pt-map__icon { background: #000; color: #fff; }
+.pt-map .pt-map__lines path { stroke: #fff; stroke-width: 1; stroke-dasharray: 1 7; animation: none; }
+.pt-map .pt-map__lines path.pt-map__pkt { stroke-width: 7; stroke-linecap: round; stroke-dasharray: 0.1 64; animation: pt-pkt 2.6s linear infinite; filter: drop-shadow(0 0 4px #fff); }
+@keyframes pt-pkt { to { stroke-dashoffset: 64.1; } }
+
+.pt-map__core { position: relative; z-index: 1; width: 250px; height: 250px; display: grid; place-items: center; perspective: 900px; transform-style: preserve-3d; }
+.pt-map__cube { position: relative; width: 118px; height: 118px; transform-style: preserve-3d; animation: pt-cube 14s linear infinite; }
+@keyframes pt-cube { from { transform: rotateX(-20deg) rotateY(0); } to { transform: rotateX(-20deg) rotateY(360deg); } }
+.pt-map__face { position: absolute; inset: 0; display: grid; place-items: center; background: #000; border: 1.5px solid #fff; backface-visibility: visible; }
+.pt-map__face img { width: 84px; height: auto; filter: invert(1); }
+.pt-map__face--f { transform: translateZ(59px); }
+.pt-map__face--b { transform: rotateY(180deg) translateZ(59px); }
+.pt-map__face--r { transform: rotateY(90deg) translateZ(59px); }
+.pt-map__face--l { transform: rotateY(-90deg) translateZ(59px); }
+.pt-map__face--t { transform: rotateX(90deg) translateZ(59px); background: #fff; }
+.pt-map__face--u { transform: rotateX(-90deg) translateZ(59px); background: #fff; }
+.pt-map__face--t img, .pt-map__face--u img { filter: none; }
+.pt-map__orbit { position: absolute; border: 1px solid #fff; border-radius: 50%; animation: pt-orbit 9s linear infinite; }
+.pt-map__orbit i { position: absolute; left: 50%; top: -5px; width: 9px; height: 9px; margin-left: -4.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff; }
+.pt-map__orbit--a { width: 232px; height: 232px; --t: rotateX(72deg); }
+.pt-map__orbit--b { width: 176px; height: 176px; --t: rotateY(64deg) rotateX(20deg); animation-duration: 6s; animation-direction: reverse; }
+@keyframes pt-orbit { from { transform: var(--t) rotateZ(0); } to { transform: var(--t) rotateZ(360deg); } }
+
+.pt-map .pill--solid { background: #fff; color: #000; border-color: #fff; }
+@media (max-width: 1023px) { .pt-map__col:first-child, .pt-map__col:last-child { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .pt-map__cube, .pt-map__orbit, .pt-map .pt-map__lines path.pt-map__pkt { animation: none; } .pt-map__cube { transform: rotateX(-20deg) rotateY(30deg); } }
+
+/* Merchant map: breathing room. Gutter at the section edges, gentler tilt, tilt pivots on the outer edge so cards never swing past the viewport. */
+.pt-map .wrap { padding-inline: clamp(24px, 5vw, 96px); }
+.pt-map__col:first-child { transform: rotateY(6deg) scale(.97); transform-origin: 0 50%; }
+.pt-map__col:last-child { transform: rotateY(-6deg) scale(.97); transform-origin: 100% 50%; }
+.pt-map__grid { column-gap: clamp(8px, 2vw, 32px); margin-top: clamp(36px, 5vw, 64px); }
+.pt-map .pt-center { margin-top: clamp(36px, 5vw, 64px); }
+.pt-map .pt-btn, .pt-map .pt-btn--light { background: #fff; background-image: none; color: #000; border: 1px solid #fff; box-shadow: none; }
+.pt-map .pt-btn:hover { background: #000; color: #fff; }
+@media (max-width: 1023px) { .pt-map__col:first-child, .pt-map__col:last-child { transform: none; } }

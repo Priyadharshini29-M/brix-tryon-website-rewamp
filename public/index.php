@@ -27,7 +27,7 @@ if (isset($moved[$path])) {
 // path => [<title>, <meta description>]. Routing itself happens client-side (React Router).
 $routes = [
     '/' => ['Brix Try-On | AI virtual try-on for Shopify fashion stores', 'Shoppers see your clothes on themselves from one photo, leave their WhatsApp or email to keep the look, and get a reminder 30 minutes later. Free on Shopify.'],
-    '/solutions' => ['Solutions | Brix Try-On', 'Virtual try-on with lead capture, size recommendation, mix & match, AI catalogue images and the 3D digital twin for fashion brands.'],
+    '/solutions' => ['Solutions | Brix Try-On', 'Virtual try-on with lead capture, size recommendation, mix & match and AI catalogue images for fashion brands.'],
     '/pricing' => ['Pricing & ROI | Brix Try-On', 'Start free, then pay per try-on credit in USD. Estimate what virtual try-on would return for your store with the ROI calculator.'],
     '/integrations' => ['Integrations | Brix Try-On', 'Send try-on leads to Klaviyo, Brevo, Interakt, WATI, AiSensy, Zapier, Make or webhooks. Live on Shopify; WooCommerce and a standalone app next.'],
     '/demo' => ['Book a 15-minute demo | Brix Try-On', 'See virtual try-on and lead capture on your own products in 15 minutes.'],

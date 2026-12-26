@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import '../styles/roi.css'
 import { gsap } from '../lib/gsap'
 import { prefersReducedMotion } from '../lib/scene'
 import { calculateRoi, type RoiPlan } from '../lib/roi'
@@ -11,23 +12,23 @@ import { roi as T } from '../data/pricing'
 const roiPlans: RoiPlan[] = plans.map(({ id, name, monthly, credits, topUp, walletCap }) => ({ id, name, monthly, credits, topUp, walletCap }))
 
 type Values = typeof roiDefaults
-type Key = 'visits' | 'convRate' | 'aov' | 'returnRate' | 'tryOnShare' | 'lift' | 'returnReduction'
+type Key = 'visits' | 'convRate' | 'tryOnShare' | 'sizeShare' | 'emailShare' | 'reminderRate' | 'lift' | 'returnReduction'
 type Field = { k: Key; label: string; step: number; max: number; unit: 'n' | '%' | '$'; hint: (v: Values) => string }
 
 const int = (n: number) => Math.round(n).toLocaleString('en-US')
 const usd = (n: number, d = 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 
 const F = (k: Key, step: number, max: number, unit: Field['unit']): Field => ({ k, step, max, unit, ...T.fields[k] })
-const GROUPS: { n: string; title: string; note?: string; fields: Field[] }[] = [
-  { ...T.groups.store, fields: [F('visits', 1000, 5_000_000, 'n'), F('convRate', 0.1, 100, '%'), F('aov', 5, 100_000, '$'), F('returnRate', 1, 100, '%')] },
-  { ...T.groups.brix, fields: [F('tryOnShare', 0.5, 100, '%'), F('lift', 1, 300, '%'), F('returnReduction', 1, 100, '%')] },
+const FIELDS: Field[] = [
+  F('visits', 1000, 5_000_000, 'n'), F('tryOnShare', 0.5, 100, '%'), F('convRate', 0.1, 100, '%'), F('lift', 1, 300, '%'),
+  F('sizeShare', 5, 100, '%'), F('returnReduction', 1, 100, '%'), F('emailShare', 5, 100, '%'), F('reminderRate', 0.5, 100, '%'),
 ]
 
-/** Example store sizes. Mid-size is the default example; all are labelled as examples. */
+/** An example store for each range of monthly orders. The mid range is the default; all are labelled as examples. */
 const PRESETS: { id: string; name: string; v: Partial<Values> }[] = [
-  { id: 'small', name: T.presets.names.small, v: { visits: 8000, convRate: 2, aov: 45, returnRate: 20, tryOnShare: 5 } },
+  { id: 'small', name: T.presets.names.small, v: { visits: 8000, convRate: 3, aov: 45, returnRate: 20, tryOnShare: 9 } },
   { id: 'mid', name: T.presets.names.mid, v: {} },
-  { id: 'large', name: T.presets.names.large, v: { visits: 120000, convRate: 2.8, aov: 75, returnRate: 28, tryOnShare: 4 } },
+  { id: 'large', name: T.presets.names.large, v: { visits: 120000, convRate: 3.8, aov: 75, returnRate: 28, tryOnShare: 8 } },
 ]
 const presetValues = (id: string): Values => ({ ...roiDefaults, ...PRESETS.find((p) => p.id === id)!.v })
 
@@ -37,6 +38,7 @@ function Counter({ value, format }: { value: number; format: (n: number) => stri
   const cur = useRef({ v: value })
   useEffect(() => {
     if (!el.current) return
+    if (!Number.isFinite(cur.current.v)) cur.current.v = 0
     if (prefersReducedMotion()) { cur.current.v = value; el.current.textContent = format(value); return }
     const t = gsap.to(cur.current, { v: value, duration: 0.6, ease: 'power3.out', onUpdate: () => { if (el.current) el.current.textContent = format(cur.current.v) } })
     return () => { t.kill() }
@@ -44,26 +46,20 @@ function Counter({ value, format }: { value: number; format: (n: number) => stri
   return <span ref={el}>{format(value)}</span>
 }
 
-/** A number box: type freely (shown with separators when not focused), or nudge with − / +. */
-function NumberTile({ f, value, values, onChange }: { f: Field; value: number; values: Values; onChange: (n: number) => void }) {
+/** One input: its name and number, typed in or nudged with − / +. */
+function NumberBox({ f, value, onChange }: { f: Field; value: number; onChange: (n: number) => void }) {
   const [text, setText] = useState<string | null>(null) // null = not editing
   const id = `roi-${f.k}`
   const shown = text ?? (f.unit === 'n' ? int(value) : String(value))
   const clamp = (n: number) => Math.min(f.max, Math.max(0, Math.round(n * 100) / 100))
-  const commit = (s: string) => {
-    const n = parseFloat(s.replace(/[^0-9.]/g, ''))
-    onChange(clamp(Number.isFinite(n) ? n : 0))
-  }
   const nudge = (dir: 1 | -1) => { setText(null); onChange(clamp(value + dir * f.step)) }
   return (
-    <div className="roi-tile">
-      <label htmlFor={id} className="roi-tile__label">{f.label}</label>
-      <div className="roi-tile__box">
-        {f.unit === '$' && <span className="roi-tile__unit">$</span>}
-        <input
-          id={id} type="text" inputMode="decimal" autoComplete="off" value={shown} size={Math.max(2, shown.length)}
+    <div className="rc-field">
+      <label htmlFor={id}>{f.label}</label>
+      <span className="rc-field__value">
+        <input id={id} type="text" inputMode="decimal" autoComplete="off" value={shown} size={Math.max(2, shown.length)}
           onFocus={(e) => { setText(String(value)); requestAnimationFrame(() => e.target.select()) }}
-          onChange={(e) => { setText(e.target.value); commit(e.target.value) }}
+          onChange={(e) => { setText(e.target.value); const n = parseFloat(e.target.value.replace(/[^0-9.]/g, '')); onChange(clamp(Number.isFinite(n) ? n : 0)) }}
           onBlur={() => setText(null)}
           onKeyDown={(e) => {
             if (e.key === 'ArrowUp') { e.preventDefault(); nudge(1) }
@@ -71,13 +67,12 @@ function NumberTile({ f, value, values, onChange }: { f: Field; value: number; v
             if (e.key === 'Enter') (e.target as HTMLInputElement).blur()
           }}
         />
-        {f.unit === '%' && <span className="roi-tile__unit">%</span>}
-        <span className="roi-tile__step">
-          <button type="button" onClick={() => nudge(-1)} aria-label={T.decrease(f.label)}>−</button>
-          <button type="button" onClick={() => nudge(1)} aria-label={T.increase(f.label)}>+</button>
-        </span>
-      </div>
-      <p className="roi-tile__hint">{f.hint(values)}</p>
+        {f.unit === '%' && '%'}
+      </span>
+      <span className="rc-field__step">
+        <button type="button" onClick={() => nudge(-1)} aria-label={T.decrease(f.label)}>−</button>
+        <button type="button" onClick={() => nudge(1)} aria-label={T.increase(f.label)}>+</button>
+      </span>
     </div>
   )
 }
@@ -110,7 +105,9 @@ function EmailEstimate({ summary }: { summary: string }) {
 }
 
 export default function RoiCalculator({ onPlan }: { onPlan?: (id: string) => void }) {
-  const [v, setV] = useState<Values>({ ...roiDefaults })
+  const [saved, setV] = useState<Values>({ ...roiDefaults })
+  // any value missing from the saved state (an open tab from before an input was added) takes the example one
+  const v = useMemo<Values>(() => ({ ...roiDefaults, ...saved }), [saved])
   const [year, setYear] = useState(false)
   const { show } = useAccess()
   const r = useMemo(() => calculateRoi({ ...v, creditsPerTryOn: creditsPerTryOn[v.mix] }, roiPlans), [v])
@@ -118,100 +115,79 @@ export default function RoiCalculator({ onPlan }: { onPlan?: (id: string) => voi
 
   const set = (k: Key, n: number) => setV((p) => ({ ...p, [k]: n }))
   const preset = PRESETS.find((p) => (Object.keys(roiDefaults) as (keyof Values)[]).every((k) => presetValues(p.id)[k] === v[k]))?.id
+  // the highlighted range follows the orders these numbers add up to
+  const orders = (v.visits * v.convRate) / 100
+  const range = orders <= 500 ? 'small' : orders <= 2000 ? 'mid' : 'large'
   const m = year ? 12 : 1
   const per = year ? 'year' : 'month'
   const fmt = useMemo(() => ({ money: (n: number) => usd(n), x: (n: number) => n.toFixed(1) + '×', int, one: (n: number) => n.toFixed(1) }), [])
   const net = r.monthlyGain - r.monthlyCost
-  const max = Math.max(r.monthlyCost, r.monthlyGain, 1)
 
-  // how the return adds up, in the order a shopper moves through it
-  const chain: [string, number, (n: number) => string, string?][] = [
-    [T.out.chain.tryOns, r.tryOns * m, int, T.out.chain.tryOnsSub(v.tryOnShare, int(v.visits * m))],
-    [T.out.chain.orders, r.extraOrders * m, fmt.one, T.out.chain.ordersSub(v.lift)],
-    [T.out.chain.revenue, r.extraRevenue * m, fmt.money],
-    [T.out.chain.returns, r.returnSavings * m, fmt.money, T.out.chain.returnsSub(fmt.one(r.returnsAvoided * m))],
+  // how the total adds up, in the order a shopper moves through it
+  const flow: { label: string; n: number; f: (n: number) => string; sub: string }[] = [
+    { label: T.out.chain.tryOns, n: r.tryOns * m, f: int, sub: T.out.chain.tryOnsSub(v.tryOnShare, int(v.visits * m)) },
+    { label: T.out.chain.sizes, n: r.sizeRecommendations * m, f: int, sub: T.out.chain.sizesSub(v.sizeShare) },
+    { label: T.out.chain.emails, n: r.emailsSent * m, f: int, sub: T.out.chain.emailsSub(v.emailShare) },
+    { label: T.out.chain.orders, n: r.extraOrders * m, f: fmt.one, sub: T.out.flow.worth(usd(r.extraRevenue * m)) },
+    { label: T.out.chain.returns, n: r.returnsAvoided * m, f: fmt.one, sub: T.out.flow.saved(usd(r.returnSavings * m)) },
   ]
 
   return (
-    <div className="roi roi--v2">
-      <form className="roi__inputs" onSubmit={(e) => e.preventDefault()} aria-label={T.formLabel}>
-        <div className="roi-presets" role="group" aria-label={T.presets.groupLabel}>
-          <span className="mono">{T.presets.title}</span>
+    <div className="rc">
+      <div className="rc-top">
+        <div className="rc-presets" role="group" aria-label={T.presets.groupLabel}>
+          <span>{T.presets.title}</span>
           {PRESETS.map((p) => (
-            <button key={p.id} type="button" className={`roi-chip ${preset === p.id ? 'is-on' : ''}`} aria-pressed={preset === p.id} onClick={() => setV(presetValues(p.id))}>{p.name}</button>
+            <button key={p.id} type="button" className={range === p.id ? 'is-on' : ''} aria-pressed={range === p.id} onClick={() => setV(presetValues(p.id))}>{p.name}</button>
           ))}
-          <span className={`roi-chip roi-chip--own ${preset ? '' : 'is-on'}`} aria-hidden={!!preset}>{T.presets.own}</span>
+          {!preset && <em>{T.presets.own}</em>}
         </div>
-        <p className="roi-presets__note">{preset ? roiExampleLabel : T.presets.ownNote}</p>
+        <div className="rc-presets" role="group" aria-label={T.out.periodLabel}>
+          <button type="button" className={year ? '' : 'is-on'} aria-pressed={!year} onClick={() => setYear(false)}>{T.out.month}</button>
+          <button type="button" className={year ? 'is-on' : ''} aria-pressed={year} onClick={() => setYear(true)}>{T.out.year}</button>
+        </div>
+      </div>
 
-        {GROUPS.map((g) => (
-          <fieldset key={g.n} className="roi-group">
-            <legend><span className="mono">{g.n}</span> {g.title}{g.note && <em className="pill">{g.note}</em>}</legend>
-            <div className="roi-group__grid">
-              {g.fields.map((f) => <NumberTile key={f.k} f={f} value={v[f.k]} values={v} onChange={(n) => set(f.k, n)} />)}
-            </div>
-          </fieldset>
-        ))}
-
-        <fieldset className="roi-group">
-          <legend><span className="mono">{T.groups.mix.n}</span> {T.groups.mix.title}</legend>
-          <div className="seg">
+      <div className="rc-main">
+        <form className="rc-inputs" onSubmit={(e) => e.preventDefault()} aria-label={T.formLabel}>
+          {FIELDS.map((f) => <NumberBox key={f.k} f={f} value={v[f.k]} onChange={(n) => set(f.k, n)} />)}
+          <div className="rc-mix" role="radiogroup" aria-label={T.groups.mix.title}>
+            <span>{T.groups.mix.title}</span>
             {(Object.keys(creditsPerTryOn) as GarmentMix[]).map((mx) => (
-              <label key={mx} className={`seg__opt ${v.mix === mx ? 'is-on' : ''}`}>
-                <input type="radio" name="roi-mix" checked={v.mix === mx} onChange={() => setV((p) => ({ ...p, mix: mx }))} />
-                {garmentMixLabel[mx]} <span className="muted">{T.creditsPerTryOn(creditsPerTryOn[mx])}</span>
+              <label key={mx} className={v.mix === mx ? 'is-on' : ''}>
+                <input type="radio" name="roi-mix" className="sr-only" checked={v.mix === mx} onChange={() => setV((p) => ({ ...p, mix: mx }))} />
+                {garmentMixLabel[mx]}
               </label>
             ))}
           </div>
-        </fieldset>
-      </form>
+        </form>
 
-      <div className="roi__out">
-        <div className="roi-out__head">
-          <p className="mono muted">{T.out.title}</p>
-          <div className="roi-period" role="group" aria-label={T.out.periodLabel}>
-            <button type="button" className={year ? '' : 'is-on'} aria-pressed={!year} onClick={() => setYear(false)}>{T.out.month}</button>
-            <button type="button" className={year ? 'is-on' : ''} aria-pressed={year} onClick={() => setYear(true)}>{T.out.year}</button>
-          </div>
+        <div className="rc-result">
+          <p className="rc-label">{T.out.title}</p>
+          <p className="rc-big"><Counter value={r.monthlyGain * m} format={fmt.money} /><small> / {per}</small></p>
+          <dl>
+            <div><dt>{T.out.bars.cost}</dt><dd>{usd(r.monthlyCost * m, 2)}</dd></div>
+            <div><dt>{T.out.stats.net(per)}</dt><dd><Counter value={net * m} format={(n) => (n < 0 ? '−' : '') + usd(Math.abs(n))} /></dd></div>
+            <div><dt>{T.out.stats.roi}</dt><dd>{r.roiMultiple === null ? (r.monthlyGain > 0 ? T.out.stats.free : '—') : <Counter value={r.roiMultiple} format={fmt.x} />}</dd></div>
+            <div><dt>{T.out.stats.payback}</dt><dd>{r.paybackDays === null ? '—' : r.paybackDays === 0 ? T.out.stats.day1 : r.paybackDays > 30 ? T.out.stats.notCovered : <><Counter value={r.paybackDays} format={int} /> {Math.round(r.paybackDays) === 1 ? T.out.stats.days.slice(0, -1) : T.out.stats.days}</>}</dd></div>
+          </dl>
+          <p className="rc-plan">{T.out.plan.title(int(r.creditsNeeded))}<b>{r.plan.name} · {usd(r.monthlyCost, 2)}{T.out.plan.perMonth}</b></p>
+          <div className="rc-cta"><Button href={SHOPIFY_URL} arrow>{cta.install}</Button><Button variant="ghost" onClick={show}>{cta.demo}</Button></div>
         </div>
-        <p className="roi__big"><Counter value={r.monthlyGain * m} format={fmt.money} /><small> / {per}</small></p>
-
-        <ol className="roi-chain">
-          {chain.map(([k, n, f, sub]) => (
-            <li key={k}><span>{k}{sub && <small>{sub}</small>}</span><b><Counter value={n} format={f} /></b></li>
-          ))}
-        </ol>
-
-        <div className="roi__bars" aria-hidden="true">
-          <div><span className="mono">{T.out.bars.cost}</span><i style={{ transform: `scaleX(${r.monthlyCost / max})` }} /><b>{usd(r.monthlyCost * m, 2)}</b></div>
-          <div><span className="mono">{T.out.bars.gain}</span><i className="is-gain" style={{ transform: `scaleX(${r.monthlyGain / max})` }} /><b>{usd(r.monthlyGain * m)}</b></div>
-        </div>
-
-        <dl className="roi__stats roi__stats--3">
-          <div><dt>{T.out.stats.roi}</dt><dd>{r.roiMultiple === null ? (r.monthlyGain > 0 ? T.out.stats.free : '—') : <Counter value={r.roiMultiple} format={fmt.x} />}</dd></div>
-          <div><dt>{T.out.stats.payback}</dt><dd>{r.paybackDays === null ? '—' : r.paybackDays === 0 ? T.out.stats.day1 : r.paybackDays > 30 ? T.out.stats.notCovered : <><Counter value={r.paybackDays} format={int} /> {T.out.stats.days}</>}</dd></div>
-          <div><dt>{T.out.stats.net(per)}</dt><dd className={net < 0 ? 'is-neg' : ''}><Counter value={net * m} format={(n) => (n < 0 ? '−' : '') + usd(Math.abs(n))} /></dd></div>
-        </dl>
-
-        <div className="roi__plan">
-          <div>
-            <p className="mono muted">{T.out.plan.title(int(r.creditsNeeded))}</p>
-            <p className="h3">{r.plan.name} · {usd(r.monthlyCost, 2)}<small className="muted">{T.out.plan.perMonth}</small></p>
-            <p className="muted" style={{ fontSize: 'var(--fs-small)' }}>
-              {r.plan.monthly === 0 ? T.out.plan.free : T.out.plan.paid(usd(r.plan.monthly))}
-              {r.overageCredits > 0 ? T.out.plan.extra(r.overageCredits.toLocaleString('en-US'), usd(r.plan.topUp, 3).replace(/0$/, '')) : T.out.plan.included}
-            </p>
-          </div>
-          <div className="roi__cta"><Button href={SHOPIFY_URL} arrow>{cta.install}</Button><Button variant="ghost" onClick={show}>{cta.demo}</Button></div>
-        </div>
-
-        <EmailEstimate summary={`Visits ${int(v.visits)}/mo, conversion ${v.convRate}%, AOV ${v.aov}, returns ${v.returnRate}%, try-on share ${v.tryOnShare}%, lift ${v.lift}%, fewer returns ${v.returnReduction}%, ${garmentMixLabel[v.mix]}. Estimate: ${usd(r.monthlyGain)}/mo return vs ${usd(r.monthlyCost, 2)}/mo on ${r.plan.name}.`} />
-
-        <p className="roi__note" role="status" aria-live="polite">
-          <span className="sr-only">{T.out.srSummary(usd(r.monthlyGain * m), per, usd(r.monthlyCost * m, 2), r.plan.name)}</span>
-          {preset ? T.out.noteExample : T.out.noteOwn}{T.out.note}
-        </p>
       </div>
+
+      <ol className="rc-flow" aria-label={T.out.flow.title}>
+        {flow.map((x) => (
+          <li key={x.label}><span>{x.label}</span><b><Counter value={x.n} format={x.f} /></b><small>{x.sub}</small></li>
+        ))}
+      </ol>
+
+      <EmailEstimate summary={`Visits ${int(v.visits)}/mo, conversion ${v.convRate}%, AOV ${v.aov}, returns ${v.returnRate}%, try-on share ${v.tryOnShare}%, size advice ${v.sizeShare}%, emails ${v.emailShare}%, reminders that sell ${v.reminderRate}%, lift ${v.lift}%, fewer returns ${v.returnReduction}%, ${garmentMixLabel[v.mix]}. Estimate: ${usd(r.monthlyGain)}/mo return vs ${usd(r.monthlyCost, 2)}/mo on ${r.plan.name}.`} />
+
+      <p className="rc-note" role="status" aria-live="polite">
+        <span className="sr-only">{T.out.srSummary(usd(r.monthlyGain * m), per, usd(r.monthlyCost * m, 2), r.plan.name)}</span>
+        {preset ? T.out.noteExample : T.out.noteOwn}{T.out.assumes(v.aov, v.returnRate)}{T.out.note}
+      </p>
     </div>
   )
 }

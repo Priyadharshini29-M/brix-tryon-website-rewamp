@@ -6,7 +6,7 @@ import PhoneStage from '../sections/PhoneStage'
 import FloatWindow from '../sections/FloatWindow'
 import SizeStory from '../sections/SizeStory'
 import { Voices, MerchantMap } from '../sections/Flow'
-import Footer, { TrustedBrands } from '../components/Footer'
+import Footer from '../components/Footer'
 import { DayOne, ShopperSteps, Guides, PlanTeaser } from '../sections/LiveBlocks'
 
 export default function Home() {
@@ -24,7 +24,6 @@ export default function Home() {
       <ParticleHero />
       <AiStudio />
       <PhoneStage />
-      <TrustedBrands />
       <SizeStory />
       <ShopperSteps />
       <DayOne />

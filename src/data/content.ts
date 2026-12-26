@@ -209,7 +209,7 @@ export const features: Feature[] = [
     id: 'size-recommendation', name: 'Size Recommendation', kicker: 'Fit', status: 'live',
     oneLiner: 'The right size beside the look, so shoppers buy with confidence and send less back.',
     headline: ['The right size,', 'first time.'],
-    bullets: ['Build your size chart in minutes, with the AI assistant or by hand.', 'Shoppers answer a few quick questions and see the suggested size under the try-on.', 'Experience Center: an in-store screen measures chest, waist, hips, shoulders, sleeve and inseam. The photo is deleted when the session ends.'],
+    bullets: ['Import your size charts in a few clicks.', 'Shoppers answer a few quick questions and see the suggested size under the try-on.', 'Experience Center: an in-store screen measures chest, waist, hips, shoulders, sleeve and inseam. The photo is deleted when the session ends.'],
     image: '/assets/img/uploads/feature-3.png', imageAlt: 'Size chart builder preview',
   },
   {
@@ -224,18 +224,6 @@ export const features: Feature[] = [
     oneLiner: 'Shoppers build a full outfit from your catalogue and see it on themselves, so they add more than one piece.',
     headline: ['Sell the outfit,', 'not just the item.'],
     bullets: ['Pair tops and bottoms from your catalogue on the same shopper.', 'See the complete look before adding several items to the cart.', 'More pieces in each order, chosen with confidence.'],
-  },
-  {
-    id: 'digital-twin', name: '3D Digital Twin', kicker: '3D', status: 'early-access',
-    oneLiner: 'A 3D model of the shopper’s body, so they can check the fit from more than one angle.',
-    headline: ['Your shopper,', 'in three dimensions.'],
-    bullets: ['A 3D body built from the shopper’s photo and measurements.', 'Turn the look to check how it sits.', 'Available to selected merchants in early access.'],
-  },
-  {
-    id: 'accessories', name: 'Accessories Try-On', kicker: 'Next', status: 'coming-soon',
-    oneLiner: 'Glasses, jewellery and watches on the shopper, coming to Brix soon.',
-    headline: ['Accessories,', 'coming soon.'],
-    bullets: ['Try-on beyond clothing: eyewear, jewellery, watches and bags.', 'Join the waitlist to hear first when it launches.'],
   },
 ]
 export const featureById = (id: string) => features.find((f) => f.id === id)
@@ -259,12 +247,15 @@ export const garmentMixLabel: Record<GarmentMix, string> = { western: 'Western w
  */
 export const roiDefaults = {
   visits: 30000, // monthly product page visits (example)
-  convRate: 2.5, // % (example)
+  convRate: 3.5, // % (example)
   aov: 60, // USD (example)
   returnRate: 25, // % (example)
-  tryOnShare: 4, // % of product page visitors who try on (example) -> 1,200 try-ons a month
+  tryOnShare: 8, // % of product page visitors who try on (example) -> 2,400 try-ons a month
   mix: 'western' as GarmentMix,
-  lift: 20, // % conversion lift for shoppers who try on (example estimate)
+  sizeShare: 80, // % of try-on shoppers who get a size recommendation (example)
+  emailShare: 50, // % of try-on shoppers who leave an email (example)
+  reminderRate: 5, // % of reminder emails that become an order (example estimate)
+  lift: 40, // % conversion lift for shoppers who try on (example estimate)
   returnReduction: 18, // % fewer returns (Seedtot, live site testimonial)
 }
 
@@ -300,7 +291,7 @@ export const featureGrid = [
   { t: 'Integrations', d: 'Leads go to Klaviyo, Brevo, Interakt, WATI, AiSensy, Zapier, Make or webhooks.' },
   { t: 'Analytics', d: 'Try-ons, products tried, add-to-cart and purchase rate.' },
   { t: 'Widget styling', d: 'Match the button to your store, with a live preview.' },
-  { t: 'Size chart builder', d: 'Draft a chart with AI from one sentence, or build it row by row.' },
+  { t: 'Size chart builder', d: 'Import your size charts and switch size recommendation on.' },
 ]
 
 export const SUPPORT_EMAIL = 'support@tryon.thebrix.io'

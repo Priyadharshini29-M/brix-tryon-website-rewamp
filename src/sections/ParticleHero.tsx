@@ -17,7 +17,6 @@ import { autoScrollTo, isScrollStopped } from '../lib/smooth'
 import { lookBySlug, SHOPIFY_URL } from '../data/content'
 import { Pill } from './Flow'
 import { hero } from '../data/home'
-import { cta } from '../data/common'
 import type { HeroMorph } from '../three/heroMorph'
 
 const LOOK_A = hero.lookA
@@ -214,9 +213,9 @@ export default function ParticleHero() {
         <canvas className="hm__canvas" ref={canvas} aria-hidden="true" />
 
         <div className="hm__intro">
-          <img className="hm__logo" src="/assets/img/logo/brix-tryon-wordmark.png" alt={hero.logoAlt} width={430} height={138} />
-          <h1 id="hm-title" className="hm__tag"><em>{hero.headline[0]}</em> <em>{hero.headline[1]}</em></h1>
+          <h1 id="hm-title" className="hm__final-t">{hero.headline[0]} <em>{hero.headline[1]}</em></h1>
           <p className="hm__sub">{hero.sub}</p>
+          <p className="hm__body">{hero.body}</p>
         </div>
 
         <p className="hm__wear" aria-hidden="true">
@@ -239,8 +238,8 @@ export default function ParticleHero() {
           <h2 className="hm__final-t">{hero.final.pre} <em>{hero.final.em}</em></h2>
           <p>{hero.final.text}</p>
           <div className="hm__final-cta">
-            <Pill href={SHOPIFY_URL} light>{cta.install}</Pill>
-            <Link className="hm__link" to="/demo">{cta.demoArrow}</Link>
+            <Pill href={SHOPIFY_URL} light>{hero.final.start}</Pill>
+            <Link className="hm__link" to="/demo">{hero.final.demo}</Link>
           </div>
         </div>
       </div>

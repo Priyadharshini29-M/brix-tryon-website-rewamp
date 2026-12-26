@@ -66,7 +66,7 @@ function random(seed: number) {
 /* ---------------- 2D drawing: screens, tags, tape ---------------- */
 
 const SW = 520, SH = 1080
-const SANS = 'Geist, system-ui, sans-serif', SERIF = '"Instrument Serif", Georgia, serif'
+const SANS = 'Inter, system-ui, sans-serif', SERIF = SANS
 type Ctx = CanvasRenderingContext2D
 
 function surface(w: number, h: number) {

@@ -87,7 +87,7 @@ if ($type === 'contact' || $type === 'roi') {
 }
 if ($type === 'access') {
     // Demo form extras: chosen features (whitelisted), business type, free-text message.
-    $allowedFeatures = ['virtual-try-on', 'size-recommendation', 'ai-catalogue', 'mix-and-match', 'digital-twin', 'accessories'];
+    $allowedFeatures = ['virtual-try-on', 'size-recommendation', 'ai-catalogue', 'mix-and-match'];
     $picked = $_POST['features'] ?? [];
     $row['features'] = implode(',', array_values(array_intersect($allowedFeatures, is_array($picked) ? $picked : [])));
     $allowedBusiness = ['Shopify store', 'WooCommerce store', 'Other website', 'Marketplace'];

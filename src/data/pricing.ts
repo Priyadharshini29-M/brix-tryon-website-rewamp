@@ -6,17 +6,17 @@
 const int = (n: number) => Math.round(n).toLocaleString('en-US')
 const usd = (n: number, d = 0) => '$' + n.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d })
 
-type RoiValues = { visits: number; convRate: number; aov: number; returnRate: number; tryOnShare: number; lift: number; returnReduction: number }
+type RoiValues = { visits: number; convRate: number; aov: number; returnRate: number; tryOnShare: number; sizeShare: number; emailShare: number; reminderRate: number; lift: number; returnReduction: number }
 
 /** ROI calculator (components/RoiCalculator.tsx). Functions build text from the visitor's numbers. */
 export const roi = {
   formLabel: 'Your store',
   presets: {
-    groupLabel: 'Start from an example store',
-    title: 'Example store',
-    names: { small: 'Small', mid: 'Mid-size', large: 'Large' },
+    groupLabel: 'Orders a month',
+    title: 'Orders a month',
+    names: { small: 'Up to 500', mid: '500 – 2,000', large: 'More than 2,000' },
     own: 'Your numbers',
-    ownNote: 'Using your numbers. Pick an example size above to reset.',
+    ownNote: 'Using your numbers. Pick an order range above to reset.',
   },
   groups: {
     store: { n: '01', title: 'Your store' },
@@ -26,11 +26,12 @@ export const roi = {
   fields: {
     visits: { label: 'Product page visits / month', hint: (v: RoiValues) => `${int(v.visits / 30)} a day` },
     convRate: { label: 'Conversion rate', hint: (v: RoiValues) => `${int((v.visits * v.convRate) / 100)} orders a month` },
-    aov: { label: 'Average order value', hint: (v: RoiValues) => `${usd((v.visits * v.convRate * v.aov) / 100)} sales a month` },
-    returnRate: { label: 'Return rate', hint: (v: RoiValues) => `${int((v.visits * v.convRate * v.returnRate) / 10000)} returns a month` },
     tryOnShare: { label: 'Visitors who try on', hint: (v: RoiValues) => `${int((v.visits * v.tryOnShare) / 100)} try-ons a month` },
     lift: { label: 'More orders from try-on shoppers', hint: () => 'Conversion lift' },
-    returnReduction: { label: 'Fewer returns on try-on orders', hint: () => 'Seedtot reported 18%' },
+    sizeShare: { label: 'Get a size recommendation', hint: (v: RoiValues) => `${int((v.visits * v.tryOnShare * v.sizeShare) / 10000)} shoppers a month` },
+    emailShare: { label: 'Leave their email', hint: (v: RoiValues) => `${int((v.visits * v.tryOnShare * v.emailShare) / 10000)} reminder emails a month` },
+    reminderRate: { label: 'Reminders that sell', hint: () => 'Orders from emails sent' },
+    returnReduction: { label: 'Fewer returns with size advice', hint: () => 'Seedtot reported 18%' },
   },
   decrease: (label: string) => `Decrease ${label}`,
   increase: (label: string) => `Increase ${label}`,
@@ -44,8 +45,12 @@ export const roi = {
     chain: {
       tryOns: 'Try-ons',
       tryOnsSub: (share: number, visits: string) => `${share}% of ${visits} visits`,
+      sizes: 'Size recommendations',
+      sizesSub: (share: number) => `${share}% of try-on shoppers`,
+      emails: 'Reminder emails sent',
+      emailsSub: (share: number) => `${share}% leave their email`,
       orders: 'Extra orders',
-      ordersSub: (lift: number) => `+${lift}% on try-on shoppers`,
+      ordersSub: (lift: number, rate: number) => `+${lift}% from try-on, ${rate}% of emails`,
       revenue: 'Extra revenue',
       returns: 'Returns avoided',
       returnsSub: (n: string) => `${n} fewer returns`,
@@ -64,10 +69,12 @@ export const roi = {
       extra: (n: string, price: string) => ` + ${n} extra credits at ${price}`,
       included: ', credits included',
     },
+    flow: { title: 'How it adds up', worth: (v: string) => `worth ${v}`, saved: (v: string) => `saves ${v}` },
     srSummary: (gain: string, per: string, cost: string, plan: string) => `Estimated return ${gain} a ${per} against a Brix cost of ${cost} on the ${plan} plan.`,
     noteExample: 'Example only, not a real store. ',
     noteOwn: 'Estimate only. ',
-    note: "Not a guarantee of results. Conversion lift and return reduction are assumptions; the 18% return reduction is one merchant's reported result.",
+    assumes: (aov: number, returns: number) => `Money is worked out at ${usd(aov)} an order and a ${returns}% return rate. `,
+    note: "Not a guarantee of results. Conversion lift, reminder sales and return reduction are assumptions; the 18% return reduction is one merchant's reported result.",
   },
 
   /** "Email me my ROI estimate" (spec §7.1). */
@@ -84,9 +91,10 @@ export const roi = {
 /** The Pricing & ROI page (pages/Pricing.tsx). */
 export const pricingPage = {
   pill: 'Pricing & ROI',
-  title: { pre: 'Start free.', em: 'See what it returns.' },
+  title: { pre: 'Start Free.', em: 'Grow in Style.' },
   meta: 'Pricing & ROI | Brix Try-On',
-  intro: 'Start free with 10 credits a month. Move to Growth to spend credits on your most interested visitors, or Pro to send every lead to your marketing tools. Prices in USD, billed through Shopify.',
+  intro: 'Get 10 free credits every month. Upgrade to Growth to focus on high-intent shoppers or choose Pro to connect every lead with your marketing tools.',
+  billing: 'Simple pricing in USD. Billed directly through Shopify.',
   scene: {
     label: 'A shopper stands in front of a giant shop screen. Each outfit tapped on the screen appears on them.',
     credits: (n: number) => `This try-on: ${n} credits`,
@@ -96,15 +104,16 @@ export const pricingPage = {
       tryOn: 'Try On This Look', busy: 'Dressing you…', done: 'That’s you', more: 'More looks', credits: (n: number) => `Uses ${n} credits`,
     },
   },
-  plans: { pre: 'Plans that grow', em: 'with your traffic' },
+  plans: { pre: 'The Right Plan', em: 'for Every Stage.' },
   credits: {
     pre: 'Every try-on,', em: 'a few credits',
     intro: 'Bought credits stay in your wallet, with no limit on any plan. Buy between 1 and 10,000 at a time.',
     perTryOn: 'credits per try-on',
   },
   roi: {
-    pre: 'Will it pay', em: 'for itself?',
-    intro: 'Type in your store’s traffic and sales, or start from the example store. The calculator picks the cheapest plan for your try-on volume and compares its cost with the extra sales and the returns you avoid.',
+    kicker: 'ROI calculator',
+    pre: 'See What Try-On', em: 'Could Earn You.',
+    intro: 'Enter your store’s traffic and sales or explore a sample store. Our calculator finds the most affordable plan for your try-on volume and estimates your potential extra sales, return savings and overall ROI.',
   },
   compare: {
     pre: 'Plan by', em: 'plan',
@@ -143,10 +152,10 @@ export const pricingPage = {
 /** "Credits wallet: Credits power every try-on". */
 export const creditsWallet = {
   kicker: 'Credits wallet',
-  title: { pre: 'Credits power', em: 'every try-on' },
-  text: '1 try-on image = 2 credits for Western wear, 5 credits for sarees and 3 credits for other ethnic wear. Start free with 10 credits a month, or pick Growth and buy extra credits anytime.',
-  buys: 'What a credit buys',
-  perImage: (n: number) => `${n} credits · per try-on image`,
+  title: { pre: 'Your Credits.', em: 'Their Next Look.' },
+  text: 'Every virtual try-on uses credits based on the type of outfit. Start with 10 free credits every month or upgrade to Growth and top up whenever you need more.',
+  buys: 'Credits per try-on',
+  perImage: 'Credits per look',
   mixNames: { western: 'Western wear', saree: 'Sarees', ethnic: 'Other ethnic wear' },
   topUp: {
     kicker: 'Top up anytime',
@@ -158,6 +167,7 @@ export const creditsWallet = {
     packs: [100, 250, 500, 1000, 5000],
     total: 'Total',
     get: (n: string) => `Get ${n} credits`,
+    getAny: 'Get credits',
     note: 'Between 1 and 10,000 credits per purchase. Charged in USD through Shopify.',
   },
 }
@@ -165,12 +175,12 @@ export const creditsWallet = {
 /** "How credits work: Every try-on, a few credits." */
 export const creditsHow = {
   kicker: 'How credits work',
-  title: { pre: 'Every try-on,', em: 'a few credits.' },
-  text: 'A credit is how Brix counts try-ons. Every month your plan gives you a balance of credits. Each try-on image a shopper creates uses 2 credits for Western wear, 5 for sarees and 3 for other ethnic wear.',
+  title: { pre: 'A Few Credits.', em: 'A Whole New Look.' },
+  text: 'Your plan comes with monthly credits that power every virtual try-on. Each look uses just 2 to 5 credits, depending on the outfit.',
   steps: [
-    { k: 'Step 1', t: 'Shopper uploads a photo', d: 'On your product page they tap Try on and add one photo. No account, no app install.' },
-    { k: 'Step 2', tag: 'uses 2 to 5 credits', t: 'Brix creates the try-on', d: 'The AI dresses the shopper in your garment. That try-on image uses 2 credits for Western wear, 5 for sarees or 3 for other ethnic wear from your monthly balance.' },
-    { k: 'Step 3', t: 'Shopper decides with confidence', d: 'They see the garment on themselves, then add to cart or leave their details with you.' },
+    { k: 'Step 1', t: 'It Starts with a Photo', d: 'Shoppers tap Try-On and upload a single photo. No downloads. No sign-ups.' },
+    { k: 'Step 2', tag: 'uses 2 to 5 credits', t: 'AI Brings the Look to Life', d: 'BRIX creates a personalised try-on image using 2 credits for Western wear, 5 for sarees or 3 for other ethnic wear.' },
+    { k: 'Step 3', t: 'From Try-On to Checkout', d: 'Shoppers see themselves in your collection, feel more confident about their choice and can add to cart or share their contact details.' },
   ],
   wallet: { title: 'Monthly credits', plan: 'Growth plan', left: 8, of: 50, leftLabel: 'credits left this month', made: '21 Western try-ons created', extra: 'Extra credits $0.07 each', note: 'Illustrative example.' },
 }
@@ -194,14 +204,14 @@ export const creditsEstimate = {
 export const creditsWhy = {
   kicker: 'Why credits pay off',
   coin: '1 credit',
-  title: { pre: 'What every credit does', em: 'for your shoppers.' },
+  title: { pre: 'Every Try-On Brings Shoppers', em: 'Closer to Checkout.' },
   items: [
-    ['They see it on themselves', 'Each credit turns one product photo into a preview on the shopper\'s own photo, so they stop guessing.'],
-    ['They pick the right size', 'On Growth and Pro, Brix suggests a size from your size chart, so the look and the fit are answered in one place.'],
-    ['They buy with fewer doubts', 'Confident shoppers add to cart faster, which means fewer doubts at checkout and fewer returns.'],
-    ['They come back to their look', 'If a shopper leaves, a WhatsApp reminder can bring their saved try-on back to them 30 minutes later.'],
+    ['See the Look', 'Shoppers see themselves in your collection, taking the guesswork out of online shopping.'],
+    ['Find the Fit', 'Personalised size recommendations help shoppers choose their best fit. Available on Growth and Pro.'],
+    ['Shop with Confidence', 'Knowing how an outfit looks and fits helps shoppers buy with fewer doubts and can reduce returns.'],
+    ['Revisit the Look', 'Still thinking it over? A personalised WhatsApp reminder brings their favourite look back to them in 30 minutes.'],
   ] as [string, string][],
 }
 
 /** Live pricing intro, used under the plans heading. */
-export const plansIntro = 'Start free with 10 credits a month, move to Growth when your traffic grows, or talk to us about Enterprise for high volume.'
+export const plansIntro = 'Start with 10 free credits every month. Upgrade to Growth as your traffic increases or choose Enterprise for high-volume stores.'

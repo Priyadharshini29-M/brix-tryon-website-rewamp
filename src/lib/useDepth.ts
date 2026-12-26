@@ -3,8 +3,8 @@ import { prefersReducedMotion } from './scene'
 
 /** cards and pictures on the menu pages that swing into place */
 const PIECES = [
-  '.pt-sol__visual', '.pt-mm__picks', '.pt-phone', '.lv-split__media', '.lv-sizecard', '.mc-browser', '.ex__grid', '.pt-step',
-  '.plan', '.enterprise', '.pt-credits__card', '.lv-topup', '.lv-how2__steps li', '.lv-wallet', '.lv-est', '.lv-why4 article', '.roi__inputs', '.roi__out', '.cmp',
+  '.pt-sol__visual', '.pt-mm__picks', '.pt-phone', '.lv-split__media', '.lv-sizeflow', '.ex__grid', '.pt-step',
+  '.plan', '.enterprise', '.pt-credits__card', '.cmp',
   '.int-rem__flow', '.int-rem__new-stage', '.int-dir__stage',
   '.pt-explore__card', '.pt-about', '.pt-expect li',
 ].join(',')

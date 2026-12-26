@@ -85,7 +85,7 @@ export function CreditsWallet() {
                 <div className="cr-rate__coins" aria-hidden="true">
                   {Array.from({ length: 5 }, (_, k) => <i key={k} className={k < c ? 'on' : ''} style={{ ['--k' as string]: k }} />)}
                 </div>
-                <div className="cr-rate__txt"><h3>{CW.mixNames[m]}</h3><p className="mono">{CW.perImage(c)}</p></div>
+                <div className="cr-rate__txt"><h3>{CW.mixNames[m]}</h3><p className="mono">{CW.perImage}</p></div>
                 <b className="cr-rate__n">{c}</b>
               </div>
             )
