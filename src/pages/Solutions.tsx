@@ -56,7 +56,8 @@ function FeatureBand({ f, i }: { f: (typeof P.sections)[number]; i: number }) {
           {f.points.map(([t, d]) => <li key={t} className="reveal"><b>{t}</b>{d}</li>)}
         </ul>
       )}
-      <div className="pt-sol__cta reveal">
+      {f.id === 'size-recommendation' && <div className="pt-fitcard"><FitVisual /></div>}
+          <div className="pt-sol__cta reveal">
         {f.cta ? <Pill onClick={act}>{f.cta}</Pill>
           : (<><Pill href={SHOPIFY_URL}>{cta.installShort}</Pill><button type="button" className="pt-link" onClick={() => show(f.id)}>{P.demoArrow}</button></>)}
       </div>

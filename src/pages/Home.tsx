@@ -7,7 +7,7 @@ import FloatWindow from '../sections/FloatWindow'
 import SizeStory from '../sections/SizeStory'
 import { Voices, MerchantMap } from '../sections/Flow'
 import Footer from '../components/Footer'
-import { DayOne, ShopperSteps, Guides, PlanTeaser } from '../sections/LiveBlocks'
+import { ShopperSteps, Guides, PlanTeaser } from '../sections/LiveBlocks'
 
 export default function Home() {
   useEffect(() => { document.title = 'Brix Try-On | AI virtual try-on for Shopify fashion stores' }, [])
@@ -26,7 +26,7 @@ export default function Home() {
       <PhoneStage />
       <SizeStory />
       <ShopperSteps />
-      <DayOne />
+      
       <EveryGarment />
       <FloatWindow />
       <MerchantMap />

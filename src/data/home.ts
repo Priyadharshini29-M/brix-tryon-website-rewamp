@@ -167,7 +167,7 @@ export const fitScan = {
 
 /** AI Studio (AiStudio): the three kinds of product photo. rows: what the photo is, and what happens on the model; details name what the close-ups show; app is the shop on the phone. */
 export const aiStudio = {
-  title: { pre: 'From a product', em: 'to a vibe' },
+  title: { pre: 'From “A PRODUCT”', em: 'to “A VIBE”' },
   flows: [
     { k: 'Flat lay', rows: ['Laid flat, shot from above.', 'The flat pieces, worn by her and by him.'] },
     { k: 'Ghost mannequin', rows: ['Keeps its worn shape, nobody inside.', 'The same clothes, at the same size, on people.'] },

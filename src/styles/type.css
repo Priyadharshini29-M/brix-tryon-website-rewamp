@@ -39,3 +39,31 @@
   #root .lv-ec .lv-split__media { justify-self: center; width: min(100%, 440px); }
   #root .lv-ec .lv-split__media img { width: 100%; height: auto; max-height: 420px; object-fit: cover; object-position: center; }
 }
+
+/* phones: smaller menu links */
+@media (max-width: 899px) {
+  #root .menu a.menu__link { font-size: 1.5rem; line-height: 1.3; padding: 8px 0; }
+  #root .menu__sub { padding: 6px 0 10px 4px; gap: 4px; }
+  #root .menu__sub a { font-size: .9rem; }
+}
+/* phones and tablets: no floating pieces under the dashboard window, so no empty band */
+@media (max-width: 899px) { #root .fw .fx { display: none; } }
+/* size recommendation on phones: figure and size in one card, between the text and the button */
+.pt-fitcard { display: none; }
+@media (max-width: 819px) {
+  #root #size-recommendation .pt-sol__visual { display: none; }
+  #root #size-recommendation .pt-sol__grid { grid-template-columns: minmax(0, 1fr); }
+  #root #size-recommendation .pt-sol__copy { min-width: 0; }
+  #root .pt-fitcard { display: block; box-sizing: border-box; width: 100%; max-width: 340px; margin: 4px auto; padding: 16px 14px; border-radius: 20px; background: #fff; color: #111; }
+  #root .pt-fitcard .pt-fit__stage { flex-direction: column; align-items: center; gap: 12px; min-height: 0; padding: 0; background: none; }
+  #root .pt-fitcard .pt-fit__figure { flex: none; height: 250px; margin: 0; }
+  #root .pt-fitcard .pt-fit__figure img { height: 100%; width: auto; }
+  #root .pt-fitcard .pt-fit__card { box-sizing: border-box; width: 100%; padding: 12px; text-align: center; justify-items: center; align-items: center; background: #f4f4f5; box-shadow: none; }
+  #root .pt-fitcard .pt-fit__card strong { display: block; font-size: 2.2rem; }
+  #root .pt-fitcard .pt-fit__sizes { justify-content: center; }
+}
+
+/* centred section titles: quoted, with a 3px gap below (titles that already carry quotes are left out) */
+#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title) { padding-bottom: 3px; }
+#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title)::before { content: '“'; }
+#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title) > em:last-child::after { content: '”'; }
