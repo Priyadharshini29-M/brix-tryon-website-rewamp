@@ -1,7 +1,7 @@
 /** Home page copy (spec §6.1, §8). Product facts come from content.ts; button labels from common.ts. */
 
 export const hero = {
-  headline: ['From “Will It Suit Me?”', 'to “I Want It.”'] as const,
+  headline: ['“Will It Suit Me?”','to “I Want It.”'] as const,
   sub: 'Help shoppers visualise. Capture their interest. Bring them back.',
   body: 'One photo is all it takes for shoppers to see themselves in your collection. And if they leave without buying, BRIX helps you reconnect through WhatsApp or email with the very look they tried on.',
   wearing: 'Wearing',
@@ -167,7 +167,7 @@ export const fitScan = {
 
 /** AI Studio (AiStudio): the three kinds of product photo. rows: what the photo is, and what happens on the model; details name what the close-ups show; app is the shop on the phone. */
 export const aiStudio = {
-  title: { pre: 'From “A PRODUCT”', em: 'to “A VIBE”' },
+  title: { pre: 'Just “A PRODUCT”', em: 'to “A VIBE”' },
   flows: [
     { k: 'Flat lay', rows: ['Laid flat, shot from above.', 'The flat pieces, worn by her and by him.'] },
     { k: 'Ghost mannequin', rows: ['Keeps its worn shape, nobody inside.', 'The same clothes, at the same size, on people.'] },

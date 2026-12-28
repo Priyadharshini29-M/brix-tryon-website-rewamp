@@ -63,7 +63,7 @@
   #root .pt-fitcard .pt-fit__sizes { justify-content: center; }
 }
 
-/* centred section titles: quoted, with a 3px gap below (titles that already carry quotes are left out) */
-#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title) { padding-bottom: 3px; }
-#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title)::before { content: '“'; }
-#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title) > em:last-child::after { content: '”'; }
+/* centred section titles: quoted, with a 3px gap below (titles that already carry quotes, and titles in a side column, are left out) */
+#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title, .pt-sol__copy .pt-title, .pt-steps__copy .pt-title) { padding-bottom: 3px; }
+#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title, .pt-sol__copy .pt-title, .pt-steps__copy .pt-title)::before { content: '“'; }
+#root .pt-title:not(.pt-title--left, .st__title, .pt-phero--wall .pt-title, .pt-sol__copy .pt-title, .pt-steps__copy .pt-title) > em:last-child::after { content: '”'; }
